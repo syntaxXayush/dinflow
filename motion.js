@@ -16,7 +16,10 @@ function createMotion(reduced, initialPause, root, trigger){
     trigger.setAttribute('aria-label', paused ? 'Play animations' : 'Pause animations')
     trigger.title = paused ? 'Play animations' : 'Pause animations'
     trigger.innerHTML = icon(paused ? 9 : 8)
-    if(still()) stop()
+    if(still()){
+      stop()
+      document.getElementById('pip').getAnimations?.({subtree:true}).forEach(animation=>animation.cancel())
+    }
   }
   trigger.onclick = () => {
     paused = !paused

@@ -34,7 +34,7 @@ async function exercise(browser,width,reducedMotion){
     await page.locator('.action input').nth(0).click()
     await page.locator('.action input').nth(2).click()
     await page.waitForFunction(()=>!document.querySelector('.burst'))
-    const preview = await page.screenshot({animations:'disabled',fullPage:true,type:'jpeg',quality:88})
+    const preview = await page.screenshot({fullPage:true,type:'jpeg',quality:88})
     console.log('::group::Planner preview '+width)
     for(const chunk of preview.toString('base64').match(/.{1,4096}/g)) console.log('preview-'+width+' '+chunk)
     console.log('::endgroup::')
@@ -48,7 +48,11 @@ async function exercise(browser,width,reducedMotion){
   }else{
     assert.ok(await page.evaluate(()=>document.getAnimations().length>0))
     await pause.click()
-    await page.waitForFunction(()=>document.getAnimations().length===0)
+    assert.equal(await pause.getAttribute('aria-label'),'Play animations')
+    await page.waitForFunction(()=>document.getAnimations().length===0).catch(async error=>{
+      console.error('Still animating',await page.evaluate(()=>document.getAnimations().map(a=>[a.animationName,a.playState,a.effect.target.tagName])))
+      throw error
+    })
     await pause.click()
   }
   await page.locator('#pip').click()
@@ -85,9 +89,9 @@ async function main(){
   const browser = await chromium.launch()
   try{
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
-    await exercise(browser,1280,'no-preference')
-    await exercise(browser,390,'no-preference')
-    await exercise(browser,320,'reduce')
+    const runs = await Promise.allSettled([exercise(browser,1280,'no-preference'),
+      exercise(browser,390,'no-preference'),exercise(browser,320,'reduce')])
+    for(const run of runs) if(run.status==='rejected') throw run.reason
   }finally{
     server.close()
     await browser.close()
