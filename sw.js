@@ -1,10 +1,11 @@
-const CACHE = 'dinflow-v2-pip'
-const ASSETS = ['./','./index.html','./style.css','./pip.js','./app.js','./manifest.webmanifest','./icon.svg']
+const CACHE = 'dinflow-v3-weekly'
+const ASSETS = ['./','./index.html','./style.css','./pip.js','./activity.js','./app.js','./manifest.webmanifest','./icon.svg']
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)))
 })
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.delete('dinflow-v1').then(() => self.clients.claim()))
+  event.waitUntil(Promise.all(['dinflow-v1','dinflow-v2-pip'].map(key => caches.delete(key)))
+    .then(() => self.clients.claim()))
 })
 self.addEventListener('fetch', event => {
   if(event.request.method !== 'GET') return

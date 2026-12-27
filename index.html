@@ -28,7 +28,25 @@
     <div id="view"></div>
   </main>
   <footer>Saved in this browser · Back up your data in Profile</footer>
+  <dialog id="editor" aria-labelledby="editDate">
+    <form id="entry">
+      <small>Edit check-ins</small>
+      <h2 id="editDate"></h2>
+      <div id="dayChecks"></div>
+      <div class="movement">
+        <label class="field">Steps<input name="steps" type="number" inputmode="numeric" min="0" required></label>
+        <label class="field">Run (km)<input name="km" type="number" inputmode="decimal" min="0" step="any" required></label>
+      </div>
+      <p class="caption">Tick Move separately when you've met your goal.</p>
+      <p id="editError" role="alert" hidden></p>
+      <div class="editActions">
+        <button type="button" onclick="document.getElementById('editor').close()">Cancel</button>
+        <button class="primary">Save day</button>
+      </div>
+    </form>
+  </dialog>
   <script src="pip.js"></script>
+  <script src="activity.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
