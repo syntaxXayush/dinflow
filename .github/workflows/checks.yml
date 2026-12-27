@@ -1,0 +1,25 @@
+name: Dinflow checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: 22
+      - name: Verify artwork and run unit tests
+        run: |
+          node render-art.cjs --check
+          TZ=Asia/Kolkata node --test
+          TZ=America/New_York node --test
+      - name: Check desktop, mobile, reduced motion and offline use
+        run: |
+          npm install --no-save --ignore-scripts --no-package-lock playwright@1.58.2
+          ./node_modules/.bin/playwright install --with-deps chromium
+          node browser-check.cjs
