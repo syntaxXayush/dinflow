@@ -1,26 +1,27 @@
 <p align="center">
-  <img src="art/dinflow.svg" width="100%" alt="Dinflow — Four check-ins. One day at a time. Pip waves hello." />
+  <img src="art/dinflow.svg" width="100%" alt="Dinflow — Four check-ins. One day at a time. Pip, a pink mini robot with tall ears and a silver visor." />
 </p>
 
 <p align="center">
   <a href="#meet-pip"><b>Meet Pip</b></a> &nbsp; · &nbsp;
+  <a href="#review-your-week"><b>Weekly review</b></a> &nbsp; · &nbsp;
   <a href="#run-locally"><b>Run locally</b></a> &nbsp; · &nbsp;
   <a href="#install-on-iphone"><b>Install on iPhone</b></a> &nbsp; · &nbsp;
   <a href="#inside-the-app"><b>Inside the app</b></a>
 </p>
 
-Dinflow brings your workout, steps, meals and coding practice onto one screen. Tick a goal when you're done. Each check-in adds a square to that habit's 14-week activity chart.
+**Dinflow is an offline-first daily planner for workouts, movement, meals and coding.** Check off a habit, review your week or plan your monthly budget. Everything runs in your browser, with no account or API key.
 
 ## Meet Pip
 
-Pip is the little robot in the corner of your planner. Tap for a tip, watch Pip lift a dumbbell on gym day, or finish all four goals and head back to **Today** for a gold star.
+Tap Pip, the pink mini robot, for a tip about your current screen. Look for a different badge in each section. Complete all four goals and return to **Today** to see Pip’s gold star.
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="art/gym.svg" width="144" alt="Pip lifting a dumbbell"><br><b>Gym</b></td>
-    <td align="center" width="25%"><img src="art/move.svg" width="144" alt="Pip holding a running shoe"><br><b>Move</b></td>
-    <td align="center" width="25%"><img src="art/food.svg" width="144" alt="Pip serving a bowl of food"><br><b>Food</b></td>
-    <td align="center" width="25%"><img src="art/dev.svg" width="144" alt="Pip holding a code sign"><br><b>Dev</b></td>
+    <td align="center" width="25%"><img src="art/gym.svg" width="144" alt="Pip with a dumbbell badge"><br><b>Gym</b></td>
+    <td align="center" width="25%"><img src="art/move.svg" width="144" alt="Pip with a lightning bolt"><br><b>Move</b></td>
+    <td align="center" width="25%"><img src="art/food.svg" width="144" alt="Pip with a steaming bowl"><br><b>Food</b></td>
+    <td align="center" width="25%"><img src="art/dev.svg" width="144" alt="Pip with a coding badge"><br><b>Dev</b></td>
   </tr>
 </table>
 
@@ -31,19 +32,23 @@ Pip is the little robot in the corner of your planner. Tap for a tip, watch Pip 
 | **Food** | Choose a vegetarian or non-vegetarian menu. Enter `paneer, onion` to find a matching recipe. |
 | **Dev** | Solve a LeetCode problem or make a GitHub contribution. Both count toward the same daily tick. |
 
-### Review your week
+## Review your week
 
 Open **Today → Weekly review** to see the last seven days of Gym, Move, Food and Dev check-ins, plus your total steps and running distance. Use the arrows to browse all 14 weeks. Each column represents one day.
 
 Missed a check-in? Select the day, tick the habits you completed, adjust steps or kilometres and choose **Save day**. Recording steps or a run leaves the Move tick up to you. **Cancel** discards your edits. Expand **14-week activity charts** for streaks and the longer view.
 
-<img align="right" src="art/money.svg" width="102" alt="Pip holding a rupee coin">
+<img align="right" src="art/money.svg" width="102" alt="Pip with a rupee badge">
 
 ### A budget alongside your habits
 
 Enter your monthly take-home pay in **Profile**. In **Money**, add a ₹20 metro fare and a ₹50 bike ride for 22 workdays. Dinflow totals **₹1,540** in monthly commuting costs and shows what's left alongside a 50/30/20 reference budget.
 
 <br clear="right">
+
+## Motion and accessibility
+
+Pip floats above the dashboard, cards appear in sequence, and a burst of confetti marks a completed goal. Use the pause button in the header to turn off motion. Dinflow remembers your choice on this device. With **Reduce Motion** on, the app skips movement automatically. The illustrations in this README also respect your device’s motion preference.
 
 ## Run locally
 
@@ -66,21 +71,42 @@ Open [localhost:5173](http://localhost:5173). On Windows you can substitute `py`
 
 **Your data stays in this browser.** Use **Profile → Export backup** before changing browsers, moving devices or clearing site data. Only import your own trusted backup. It includes personal and financial information in plain text.
 
+### Before restoring a backup
+
+Dinflow checks the file before asking to replace your data. If the browser can’t read an existing save, open **Profile → Export backup** to keep a copy of the original. If you see a warning that another tab saved changes, reload the older tab before editing again.
+
 ## Inside the app
 
 | File | What it does |
 | --- | --- |
 | [app.js](app.js) | Renders the planner, records check-ins and handles tips and celebrations. |
 | [activity.js](activity.js) | Calculates weekly totals and streaks and applies edits to a single local date. |
-| [pip.js](pip.js) | Draws Pip's eight poses with SVG. |
+| [pip.js](pip.js) and [pip.css](pip.css) | Compose the same robot, badges and orbit for the planner and README. |
+| [motion.js](motion.js) | Runs spring entrances, check-in effects, transitions and pause controls. |
+| [storage.js](storage.js) | Validates backups and checks for changes from other tabs before saving. |
 | [style.css](style.css) | Sets the responsive layout, section colors and motion preferences. |
 | [sw.js](sw.js) | Caches the app for offline use. Bump the cache version when changing app assets. |
 
-Pip uses CSS keyframes and the Web Animations API. Pause animations in the header or use your device's Reduce Motion setting. The illustrations are bundled locally.
+The app uses CSS and the Web Animations API with timing inspired by [Motion’s springs](https://motion.dev/docs/spring) and [staggered animations](https://motion.dev/docs/stagger). All runtime assets ship with the app.
 
-To refresh the README illustrations after editing Pip, run `node render-art.cjs`.
+### Development checks
 
-To test the weekly review and streak calculations, run `node --test activity.test.cjs` with Node.js 18 or newer.
+Run these commands from the repository root with Node.js 22.
+
+```sh
+node --test
+node render-art.cjs --check
+```
+
+After editing Pip’s scene, run `node render-art.cjs` to regenerate the six self-contained illustrations. The app loads `pip.webp`. The README uses a PNG copy in `art/pip.png` so SVG renderers can display the robot without external requests.
+
+For the optional browser checks, install Playwright locally. The tests start their own loopback server, use temporary browser contexts and check navigation, motion controls, check-ins and offline reloads at 1280, 390 and 320 pixels.
+
+```sh
+npm install --no-save --no-package-lock playwright@1.58.2
+npx playwright install chromium
+node browser-check.cjs
+```
 
 <details>
 <summary><b>What is manual in this version?</b></summary>

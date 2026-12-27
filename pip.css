@@ -1,0 +1,13 @@
+/* This sheet is also embedded in the standalone README illustrations. */
+@keyframes hoverbot{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes ground{50%{opacity:.08;transform:scaleX(.82)}}
+@keyframes satellite{50%{transform:translateY(6px) rotate(-13deg)}}
+@keyframes twinkle{0%,100%{opacity:.55;transform:scale(.72)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes tick{0%,10%{stroke-dashoffset:19}20%,85%{stroke-dashoffset:0}95%,100%{stroke-dashoffset:-19}}
+@media(prefers-reduced-motion:no-preference){
+  .hoverbot{animation:hoverbot 3.8s ease-in-out infinite}
+  .ground{transform-origin:136px 240px;animation:ground 3.8s ease-in-out infinite}
+  .satellite{animation:satellite 4.6s ease-in-out infinite}
+  .twinkle{animation:twinkle 2.6s ease-in-out infinite}
+  .tick{stroke-dasharray:19;animation:tick 6s ease-in-out infinite}
+}
