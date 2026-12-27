@@ -29,18 +29,6 @@ async function exercise(browser,width,reducedMotion){
   await page.locator('.action').first().waitFor()
   await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
   await page.locator('#pip image').waitFor()
-  if(process.argv.includes('--preview') && width>=390){
-    // A new local test profile, with no account or external services.
-    await page.locator('.action input').nth(0).click()
-    await page.locator('.action input').nth(2).click()
-    await page.waitForFunction(()=>!document.querySelector('.burst'))
-    const preview = await page.screenshot({fullPage:true,type:'jpeg',quality:88})
-    console.log('::group::Planner preview '+width)
-    for(const chunk of preview.toString('base64').match(/.{1,4096}/g)) console.log('preview-'+width+' '+chunk)
-    console.log('::endgroup::')
-    await page.locator('.action input').nth(0).click()
-    await page.locator('.action input').nth(2).click()
-  }
   const pause = page.locator('#motion')
   if(reducedMotion==='reduce'){
     assert.ok(await pause.isHidden())
@@ -53,6 +41,9 @@ async function exercise(browser,width,reducedMotion){
       console.error('Still animating',await page.evaluate(()=>document.getAnimations().map(a=>[a.animationName,a.playState,a.effect.target.tagName])))
       throw error
     })
+    await page.reload()
+    await page.getByRole('button',{name:'Play animations'}).waitFor()
+    assert.equal(await page.evaluate(()=>document.getAnimations().length),0)
     await pause.click()
   }
   await page.locator('#pip').click()
@@ -64,6 +55,10 @@ async function exercise(browser,width,reducedMotion){
   }
   for(let i=0;i<4;i++) await page.locator('.action input').nth(i).click()
   assert.match(await page.locator('#hint').textContent(),/All four done/)
+  await page.locator('.day').nth(5).click()
+  await page.locator('#editor input[value="Dev"]').check()
+  await page.getByRole('button',{name:'Cancel'}).click()
+  assert.match(await page.locator('.totals').textContent(),/4\/28/)
   await page.locator('.day').nth(5).click()
   await page.locator('#editor input[value="Dev"]').check()
   await page.locator('#editor input[name="steps"]').fill('7250')
