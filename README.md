@@ -31,6 +31,12 @@ Pip is the little robot in the corner of your planner. Tap for a tip, watch Pip 
 | **Food** | Choose a vegetarian or non-vegetarian menu. Enter `paneer, onion` to find a matching recipe. |
 | **Dev** | Solve a LeetCode problem or make a GitHub contribution. Both count toward the same daily tick. |
 
+### Review your week
+
+Open **Today → Weekly review** to see the last seven days of Gym, Move, Food and Dev check-ins, plus your total steps and running distance. Use the arrows to browse all 14 weeks. Each column represents one day.
+
+Missed a check-in? Select the day, tick the habits you completed, adjust steps or kilometres and choose **Save day**. Recording steps or a run leaves the Move tick up to you. **Cancel** discards your edits. Expand **14-week activity charts** for streaks and the longer view.
+
 <img align="right" src="art/money.svg" width="102" alt="Pip holding a rupee coin">
 
 ### A budget alongside your habits
@@ -65,6 +71,7 @@ Open [localhost:5173](http://localhost:5173). On Windows you can substitute `py`
 | File | What it does |
 | --- | --- |
 | [app.js](app.js) | Renders the planner, records check-ins and handles tips and celebrations. |
+| [activity.js](activity.js) | Calculates weekly totals and streaks and applies edits to a single local date. |
 | [pip.js](pip.js) | Draws Pip's eight poses with SVG. |
 | [style.css](style.css) | Sets the responsive layout, section colors and motion preferences. |
 | [sw.js](sw.js) | Caches the app for offline use. Bump the cache version when changing app assets. |
@@ -72,6 +79,8 @@ Open [localhost:5173](http://localhost:5173). On Windows you can substitute `py`
 Pip uses CSS keyframes and the Web Animations API. Pause animations in the header or use your device's Reduce Motion setting. The illustrations are bundled locally.
 
 To refresh the README illustrations after editing Pip, run `node render-art.cjs`.
+
+To test the weekly review and streak calculations, run `node --test activity.test.cjs` with Node.js 18 or newer.
 
 <details>
 <summary><b>What is manual in this version?</b></summary>
