@@ -59,7 +59,7 @@ function field(key,label,type){
   const min = key==='stepsGoal' ? 1 : 0
   const attrs = type==='number' ? `min="${min}" step="${['age','stepsGoal'].includes(key)?1:'any'}" required` : 'autocomplete="given-name"'
   return `<label class="field">${label}<input type="${type}" ${attrs} value="${safe(state.profile[key])}"
-    onchange="if(this.reportValidity())setProfile('${key}',this.value,'${type}');else this.value=this.defaultValue"></label>`
+    onchange="if(this.reportValidity()){setProfile('${key}',this.value,'${type}');this.defaultValue=this.value}else this.value=this.defaultValue"></label>`
 }
 function setProfile(k,v,type){
   const value = type==='number' ? Number(v) : v
