@@ -20,6 +20,7 @@ test('the offline cache includes the application, Pip and every launcher icon',a
     await done
   }
   assert.ok(deleted.includes('dinflow-v3-weekly'))
+  assert.ok(deleted.includes('dinflow-v4-pink-pip'))
   for(const path of files) assert.ok(fs.existsSync(path||'.'),path)
   const html = fs.readFileSync('index.html','utf8')
   const assets = Array.from(html.matchAll(/(?:src|href)="(?:\.\/)?([^"]+)"/g),m=>m[1])
