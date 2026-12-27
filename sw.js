@@ -1,1 +1,17 @@
-const CACHE='dinflow-v1';const ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg'];self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));self.addEventListener('fetch',event=>{if(event.request.method!=='GET')return;event.respondWith(fetch(event.request).then(response=>{if(response.ok&&new URL(event.request.url).origin===location.origin){let copy=response.clone();caches.open(CACHE).then(c=>c.put(event.request,copy))}return response}).catch(()=>caches.match(event.request)))})
+const CACHE = 'dinflow-v2-pip'
+const ASSETS = ['./','./index.html','./style.css','./pip.js','./app.js','./manifest.webmanifest','./icon.svg']
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)))
+})
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.delete('dinflow-v1').then(() => self.clients.claim()))
+})
+self.addEventListener('fetch', event => {
+  if(event.request.method !== 'GET') return
+  const url = new URL(event.request.url)
+  if(!url.href.startsWith(self.registration.scope)) return
+  event.respondWith(caches.open(CACHE).then(async cache => {
+    const response = await cache.match(event.request,{ignoreSearch:true})
+    return response || fetch(event.request)
+  }))
+})

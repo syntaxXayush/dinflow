@@ -1,1 +1,18 @@
-{"name":"Dinflow — Build better days","short_name":"Dinflow","start_url":"./","scope":"./","display":"standalone","theme_color":"#10151c","background_color":"#0d1117","description":"Private fitness, food, coding and budget tracker","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "Dinflow — Build better days",
+  "short_name": "Dinflow",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#0e141b",
+  "background_color": "#0e141b",
+  "description": "Private fitness, food, coding and budget tracker",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
