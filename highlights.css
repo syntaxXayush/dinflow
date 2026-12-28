@@ -16,6 +16,10 @@ body:not([data-page=Today]) .hero.night{background-image:linear-gradient(93deg,#
 .action.finished:before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--tint);border-radius:inherit;pointer-events:none}
 .action .subline,.action small{font-weight:670}
 #pip{position:relative}
+#pip .pose{
+  rotate:var(--tilt,0deg);translate:var(--lean,0px 0px);
+  transition:rotate .16s ease-out,translate .16s ease-out
+}
 .dock{position:relative;isolation:isolate}
 .dock .link[aria-current]{background:transparent}
 .navPill{position:absolute;z-index:-1;left:0;top:0;pointer-events:none;border-radius:16px;background:var(--wash)}

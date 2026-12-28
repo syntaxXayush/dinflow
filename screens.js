@@ -13,7 +13,7 @@ function overview(idx){
   const steps=state.steps[today()]||0
   const next=coach.next(state).habit
   const items=[
-    [idx===6?'Recovery':plan[idx].split(' · ')[0]+' day',idx===6?'Mobility & rest':sessionItems(idx).length+' exercises'],
+    [idx===6?'Recovery':routines.rotation[idx]+' day',idx===6?'Mobility & rest':sessionItems(idx).length+' exercises'],
     ['Walk or run',fmt(steps)+' / '+fmt(state.profile.stepsGoal)+' steps'],
     ['Meals',mealFor(idx).n],
     ['Code practice',coach.codingSummary(state,today())||'LeetCode or GitHub']
@@ -88,7 +88,7 @@ function rotation(list,idx){
   return list.map((item,i)=>`<div class="row schedule ${i===idx?'selected':''}"><b>${nameDays[i]}</b><span>${item}</span></div>`).join('')
 }
 function gymScreen(idx){
-  const type=plan[idx].split(' · ')[0]
+  const type=routines.rotation[idx]
   const items=sessionItems(idx)
   const checked=items.filter(({id})=>state.workouts?.[today()]?.includes(id)).map(item=>item.id)
   return `<div class="split"><section class="card">

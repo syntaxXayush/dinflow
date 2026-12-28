@@ -1,7 +1,7 @@
 'use strict'
 
 function liftsFor(day){
-  return exercise[plan[day].split(' · ')[0]]||['Gentle walking','Stretching and recovery']
+  return routines.exercises[routines.rotation[day]]
 }
 function gymHistory(){
   const days=Object.entries(state.workouts||{}).filter(([,items])=>items.length)
@@ -142,7 +142,7 @@ function diagram(type,i,t){
   return parts
 }
 function openDemo(i){
-  const day=dayIndex(), type=day===6?'Recovery':plan[day].split(' · ')[0]
+  const day=dayIndex(), type=routines.rotation[day]
   const [name,reps]=liftsFor(day)[i].split(' · ')
   showSheet(name==='Squat or leg press'?'Squat':name,`<svg id="figure" role="img" aria-label="${name} motion diagram" viewBox="0 0 200 158"></svg>
     <input type="range" aria-label="Movement position" id="scrub" min="0" max="100" value="0">

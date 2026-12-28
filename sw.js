@@ -2,7 +2,7 @@
 const CACHE = 'dinflow-v9-polish'
 const ASSETS = [
   './','./index.html','./style.css','./pip.css','./pip.js','./pip.webp',
-  './highlights.css','./highlights.js','./drafts.js','./coach.js','./coach.css','./daily.js','./connect.js','./account.js',
+  './catalog.js','./highlights.css','./highlights.js','./drafts.js','./coach.js','./coach.css','./daily.js','./connect.js','./account.js',
   './activity.js','./storage.js','./motion.js','./app.js','./manifest.webmanifest',
   './journey.js','./studio.js','./training.js','./studio.css','./poses.webp','./dishes.webp',
   './objects.webp','./sky.webp','./jakarta.ttf','./planner.js','./screens.js',

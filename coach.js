@@ -1,6 +1,6 @@
 'use strict'
 
-const coach=((activity,journey)=>{
+const coach=((activity,journey,routines)=>{
   const quests=[
     {title:'Find your rhythm',target:3,unit:'active days',hint:'Check in on three different days.'},
     {title:'Round trip',target:4,unit:'habits',hint:'Try each of the four habits at least once.'},
@@ -63,8 +63,7 @@ const coach=((activity,journey)=>{
   function workout(state,key,size,mode=state.profile.session||'auto'){
     const current=state.workoutPlans?.[key]
     if(current && current.mode===mode)return current
-    const weekday=date=>(new Date(date+'T12:00:00').getDay()+6)%7
-    const group=date=>weekday(date)===6?3:weekday(date)%3
+    const {group}=routines
     const ids=Array.from({length:size},(_,i)=>i)
     const completed=ids.filter(i=>state.workouts?.[key]?.includes(i))
     const target=session(state.profile.goal,mode,ids).length
@@ -82,7 +81,7 @@ const coach=((activity,journey)=>{
   function logExercise(state,key,size,id,checked){
     const plan=workout(state,key,size)
     if(!plan.ids.includes(id))throw RangeError('Exercise outside this session')
-    const done=new Set(state.workouts?.[key]||[])
+    const done=new Set((state.workouts?.[key]||[]).filter(i=>plan.ids.includes(i)))
     if(checked)done.add(id)
     else done.delete(id)
     return {...state,workouts:{...state.workouts,[key]:[...done]},
@@ -131,5 +130,6 @@ const coach=((activity,journey)=>{
     return [...days.values()].sort((a,b)=>b.key.localeCompare(a.key))
   }
   return {report,next,session,workout,logExercise,codingSummary,counter,quests,badges,events}
-})(typeof module==='undefined'?activity:require('./activity.js'),typeof module==='undefined'?journey:require('./journey.js'))
+})(typeof module==='undefined'?activity:require('./activity.js'),typeof module==='undefined'?journey:require('./journey.js'),
+  typeof module==='undefined'?routines:require('./catalog.js'))
 if(typeof module!=='undefined')module.exports=coach

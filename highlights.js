@@ -2,7 +2,7 @@
 
 function trainingPreview(idx,items,checked){
   const next=items.find(item=>!checked.includes(item.id))
-  const type=idx===6?'Recovery':plan[idx].split(' · ')[0]
+  const type=routines.rotation[idx]
   const [name,reps]=next?next.title.split(' · '):['Session complete']
   const art=next?`<svg class="previewFigure" viewBox="0 0 200 158" aria-hidden="true">${diagram(type,next.id,.7)}</svg>`:poseArt(1)
   const body=`<span class="leadCopy"><small>${next?'Next exercise':'All checked'}</small>

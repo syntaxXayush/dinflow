@@ -42,15 +42,6 @@ async function exercise(browser,width,reducedMotion){
       await image.decode()
     }
   })
-  async function preview(id){
-    if(engine!=='chromium')return
-    await page.waitForTimeout(720)
-    const snap=await page.screenshot({type:'jpeg',quality:78,fullPage:id===1280})
-    console.log('::group::Review '+id)
-    for(const chunk of snap.toString('base64').match(/.{1,4096}/g))console.log('preview-'+id+' '+chunk)
-    console.log('::endgroup::')
-  }
-  await preview(width)
   const pause = page.locator('#motion')
   if(reducedMotion==='reduce'){
     assert.ok(await pause.isHidden())
@@ -71,13 +62,11 @@ async function exercise(browser,width,reducedMotion){
   await page.locator('#theme').click()
   await page.reload()
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark')
-  if(width===390)await preview('Dark')
   await page.locator('#theme').click()
   await page.locator('#pip').click()
   assert.match(await page.locator('#hint').textContent(),/Weekly review/)
   for(const name of ['Gym','Move','Food','Dev','Money','Profile','Today']){
     await page.getByRole('navigation').getByRole('button',{name,exact:true}).click()
-    if(width===390 && name!=='Today')await preview(name)
     assert.equal(await page.locator('nav [aria-current]').textContent(),name)
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflow at '+width)
   }
@@ -115,7 +104,9 @@ async function exercise(browser,width,reducedMotion){
     await page.locator('#length').selectOption('short')
     assert.equal(await page.locator('[data-demo]').count(),2)
   }
-  await page.locator('[data-demo]').first().click()
+  assert.equal(await page.locator('[data-preview]').getAttribute('data-preview'),
+    await page.locator('[data-demo]').first().getAttribute('data-demo'))
+  await page.locator('[data-preview]').click()
   assert.equal(await page.locator('#playRep').isHidden(),reducedMotion==='reduce')
   if(reducedMotion!=='reduce'){
     await page.locator('[data-speed="0.5"]').click()
@@ -159,6 +150,14 @@ async function exercise(browser,width,reducedMotion){
   assert.equal(await page.locator('.trend button').count(),7)
   await open('Food')
   await page.locator('[data-profile="diet"]').selectOption('Vegetarian')
+  const dishName=page.locator('.focusPanel .leadCopy strong')
+  const beforeSwap=await dishName.textContent()
+  await page.locator('#swapMeal').click()
+  assert.notEqual(await dishName.textContent(),beforeSwap)
+  assert.equal(await page.locator('.meal.selected select').inputValue(),await dishName.textContent())
+  await page.locator('#cook').click()
+  await page.locator('#inside .cookPhoto').waitFor()
+  await page.locator('#closeSheet').click()
   await page.locator('#ingredients').fill('paneer')
   assert.equal(await page.locator('.recipe').count(),1)
   await page.locator('[data-meal="0"]').selectOption({index:2})
@@ -180,6 +179,9 @@ async function exercise(browser,width,reducedMotion){
   }
   await page.locator('textarea').fill('Refactor <code> & test')
   await page.locator('[name="minutes"]').fill('25')
+  await page.locator('#solveForm input').fill('Discard this')
+  await page.locator('#solveForm + .draftStatus button').click()
+  assert.equal(await page.locator('#solveForm input').inputValue(),'')
   await page.locator('#solveForm input').fill('Two Sum')
   await open('Today')
   await open('Dev')
@@ -197,14 +199,20 @@ async function exercise(browser,width,reducedMotion){
   await open('Money')
   await page.locator('#savings').fill('500')
   await page.locator('#savings').blur()
+  await page.locator('#jumpCost').click()
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'exname')
   await page.locator('#category').selectOption('Travel')
   await page.locator('#exname').fill('Metro')
   await page.locator('#examount').fill('20.25')
-  await open('Today')
+  await page.locator('#excycle').selectOption('monthly')
+  await page.reload()
   await open('Money')
   assert.equal(await page.locator('#exname').inputValue(),'Metro')
   assert.equal(await page.locator('#category').inputValue(),'Travel')
   assert.equal(await page.locator('#examount').inputValue(),'20.25')
+  assert.ok(await page.locator('#exdays').isDisabled())
+  await page.locator('#excycle').selectOption('daily')
+  assert.ok(await page.locator('#exdays').isEnabled())
   await page.locator('#expense button').click()
   assert.equal(await page.locator('#exname').inputValue(),'')
   assert.match(await page.locator('.cost').textContent(),/445\.5/)

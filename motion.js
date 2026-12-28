@@ -106,23 +106,22 @@ function createMotion(reduced, initialPause, root, trigger){
     }
   }
   const pip=document.getElementById('pip')
-  let tilt
   function neutral(){
-    tilt?.cancel()
-    tilt=null
+    pip.style.removeProperty('--tilt')
+    pip.style.removeProperty('--lean')
   }
   pip.addEventListener('pointermove',event=>{
-    if(still() || event.pointerType!=='mouse' || !pip.animate)return
+    if(still() || event.pointerType!=='mouse')return
     const bounds=pip.getBoundingClientRect()
     const x=(event.clientX-bounds.left)/bounds.width-.5
     const y=(event.clientY-bounds.top)/bounds.height-.5
-    const actor=pip.firstElementChild
-    if(!actor)return
-    neutral()
-    // Use individual transforms so floating and reacting can continue.
-    tilt=actor.animate([{rotate:(x*10)+'deg',translate:`${x*8}px ${y*5}px`}],{duration:100,fill:'forwards'})
+    // CSS interpolates from the current pose without restarting the idle loop.
+    pip.style.setProperty('--tilt',(x*10)+'deg')
+    pip.style.setProperty('--lean',`${x*8}px ${y*5}px`)
   })
   pip.addEventListener('pointerleave',neutral)
+  pip.addEventListener('pointercancel',neutral)
+  document.addEventListener('visibilitychange',neutral)
   reduced.addEventListener('change',neutral)
   trigger.addEventListener('click',neutral)
   return {enter,cheer,play}
