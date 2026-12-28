@@ -1,7 +1,7 @@
 'use strict'
 
 function liftsFor(day){
-  return exercise[plan[day].split(' · ')[0]]||['Gentle walking','Stretching and recovery']
+  return routines.exercises[routines.rotation[day]]
 }
 function gymHistory(){
   const days=Object.entries(state.workouts||{}).filter(([,items])=>items.length)
@@ -10,7 +10,9 @@ function gymHistory(){
     const date=new Date(key+'T12:00:00')
     const lifts=liftsFor((date.getDay()+6)%7)
     const names=lifts.filter((_,i)=>items.includes(i)).map(lift=>lift.split(' · ')[0])
-    return `<details><summary>${shortDate.format(date)} · ${names.length} / ${lifts.length} ${icon(7)}</summary>${names.join(', ')}</details>`
+    const target=state.workoutPlans?.[key]?.ids.length
+    const result=target?names.length+' / '+target:names.length+' completed'
+    return `<details class="pastWorkout"><summary>${shortDate.format(date)} · ${result} ${icon(7)}</summary>${names.join(', ')}</details>`
   }).join('')||'<p class="caption">Check off an exercise to start your history.</p>'}</section>`
 }
 
@@ -140,7 +142,7 @@ function diagram(type,i,t){
   return parts
 }
 function openDemo(i){
-  const day=dayIndex(), type=day===6?'Recovery':plan[day].split(' · ')[0]
+  const day=dayIndex(), type=routines.rotation[day]
   const [name,reps]=liftsFor(day)[i].split(' · ')
   showSheet(name==='Squat or leg press'?'Squat':name,`<svg id="figure" role="img" aria-label="${name} motion diagram" viewBox="0 0 200 158"></svg>
     <input type="range" aria-label="Movement position" id="scrub" min="0" max="100" value="0">

@@ -53,3 +53,11 @@ test('stale tabs cannot replace a newer snapshot',()=>{
   assert.throws(()=>second.commit({...example,expenses:[]}),/Another tab/)
   assert.deepEqual(parse(storage.getItem()),example)
 })
+
+test('a bad update cannot replace the last readable planner',()=>{
+  const storage=memory(JSON.stringify(example))
+  const planner=open(storage,'key',{})
+  assert.throws(()=>planner.commit({...example,runs:{'2026-05-04':NaN}}),/Invalid activity/)
+  assert.deepEqual(parse(storage.getItem()),example)
+  assert.deepEqual(planner.value,example)
+})

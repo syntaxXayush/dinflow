@@ -19,10 +19,22 @@ test('host handles login, isolated versions, conflict detection and limited AI i
     }
     throw Error('Unexpected external request')
   }
-  const server=createHost({ORIGIN:origin,GITHUB_CLIENT_ID:'client',GITHUB_CLIENT_SECRET:'secret',
-    GITHUB_USER_IDS:'1,2',OPENAI_API_KEY:'example',DB_PATH:':memory:'},mock)
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
-  t.after(()=>server.close())
+  const fs=require('node:fs'),path=require('node:path')
+  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'dinflow-test-'))
+  const config={ORIGIN:origin,GITHUB_CLIENT_ID:'client',GITHUB_CLIENT_SECRET:'secret',
+    GITHUB_USER_IDS:'1,2',OPENAI_API_KEY:'example',DB_PATH:path.join(dir,'test.sqlite')}
+  let server
+  async function start(){
+    server=createHost(config,mock)
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+  }
+  const stop=()=>new Promise(resolve=>server.close(resolve))
+  t.after(async()=>{
+    if(server?.listening)await stop()
+    fs.unlinkSync(config.DB_PATH)
+    fs.rmdirSync(dir)
+  })
+  await start()
   function request(path,cookie='',data,source=origin){
     return new Promise((resolve,reject)=>{
       const req=http.request({host:'127.0.0.1',port:server.address().port,path,method:data?'POST':'GET',
@@ -47,7 +59,7 @@ test('host handles login, isolated versions, conflict detection and limited AI i
     return result.cookie
   }
   assert.match((await request('/')).body,/dinflow-server/)
-  assert.match((await request('/sw.js')).body,/dinflow-v8/)
+  assert.match((await request('/sw.js')).body,/dinflow-v9/)
   assert.equal((await request('/server.cjs')).status,401)
   assert.equal((await request('/api/versions')).status,401)
   const first=await login()
@@ -66,8 +78,25 @@ test('host handles login, isolated versions, conflict detection and limited AI i
   assert.equal((await request('/api/suggest',first,{...upload,weekly:8,pending:['Dev']})).status,200)
   assert.deepEqual(JSON.parse(ai.input),{weekly:8,pending:['Dev']})
   assert.equal(ai.store,false)
+  const ask={login:'user1',weekly:0,pending:['Food']}
+  const burst=await Promise.all(Array.from({length:10},()=>request('/api/suggest',first,ask)))
+  assert.equal(burst.filter(r=>r.status===200).length,9)
+  assert.equal(burst.filter(r=>r.status===429).length,1)
+  assert.equal((await request('/api/suggest',second,{...ask,login:'user2'})).status,200)
   assert.equal((await request('/api/erase',first,{login:'user1',expected:6})).status,200)
   assert.equal(JSON.parse((await request('/api/versions',first)).body).versions.length,0)
   await request('/api/logout',first,{})
   assert.equal((await request('/api/versions',first)).status,401)
+  await stop()
+  await start()
+  owner=1
+  const again=await login()
+  assert.equal((await request('/api/suggest',again,ask)).status,429)
+  // Simulate the next UTC day without relying on the machine's timezone.
+  await stop()
+  const db=new (require('node:sqlite').DatabaseSync)(config.DB_PATH)
+  db.exec("UPDATE suggestion_usage SET day='2001-01-01'")
+  db.close()
+  await start()
+  assert.equal((await request('/api/suggest',await login(),ask)).status,200)
 })

@@ -211,10 +211,11 @@ async function refreshEvents(force=false){
     list.innerHTML='<p class="caption">Couldn’t load events. Check your username or try later.</p><button class="textButton" id="refreshGit">Retry</button>'
   }
 }
-function saveSolves(items){
-  const draft=new FormData(el('practice'))
-  commit({...state,solves:{...state.solves,[today()]:items}})
-  for(const [key,value] of draft)el('practice').elements[key].value=value
+function saveSolves(items,adding=false){
+  const next={...state,solves:{...state.solves,[today()]:items}}
+  if(adding){
+    if(submitDraft('solveForm',next))notify('Solve logged')
+  }else commit(next)
 }
 document.addEventListener('submit',e=>{
   if(e.target.id!=='solveForm')return
@@ -222,7 +223,7 @@ document.addEventListener('submit',e=>{
   const name=e.target.elements.problem.value.trim()
   const items=state.solves?.[today()]||[]
   if(!name || items.includes(name)||items.length>=100)return notify('Enter a new problem. Limit 100 per day.')
-  saveSolves([...items,name])
+  saveSolves([...items,name],true)
 })
 document.addEventListener('click',e=>{
   const b=e.target.closest('button')

@@ -1,7 +1,17 @@
 'use strict';
-const KEY='dinflow-v1',nameDays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],plan=['Push · Chest, shoulder, triceps','Pull · Back, biceps','Legs · Quads, glutes, calves','Push · Chest, shoulder, triceps','Pull · Back, biceps','Legs · Quads, glutes, calves','Recovery and mobility'],taskNames={Gym:'Gym completed',Move:'Steps / run goal completed',Food:'Healthy meals completed',Dev:'LeetCode or GitHub completed'},exercise={Push:['Bench press · 3 × 6–10','Overhead press · 3 × 8–12','Incline dumbbell press · 3 × 8–12','Lateral raise · 3 × 12–15','Triceps pushdown · 3 × 10–15'],Pull:['Lat pulldown · 3 × 8–12','Seated row · 3 × 8–12','Face pull · 3 × 12–15','Biceps curl · 3 × 10–15'],Legs:['Squat or leg press · 3 × 8–12','Romanian deadlift · 3 × 8–12','Lunge · 3 × 10 per side','Leg curl · 3 × 10–15','Calf raise · 3 × 12–20']};
-const recipes=[{n:'Egg bhurji and roti',d:'Non-vegetarian',p:25,i:['eggs','onion','tomato'],how:'Sauté onion and tomato with spices. Add beaten eggs and stir over medium heat until fully cooked. Serve with roti.'},{n:'Chicken rice bowl',d:'Non-vegetarian',p:40,i:['chicken','rice','curd'],how:'Marinate chicken with curd, salt and spices. Cook chicken thoroughly to an internal temperature of 74°C. Serve with rice and vegetables.'},{n:'Fish curry',d:'Non-vegetarian',p:32,i:['fish','tomato','rice'],how:'Sauté onion, ginger, tomato and spices. Add water and fish, simmer until cooked through and serve with rice.'},{n:'Paneer bhurji',d:'Vegetarian',p:27,i:['paneer','tomato','onion'],how:'Sauté onion, tomato and spices. Crumble paneer in and cook for 4 to 5 minutes. Serve with roti.'},{n:'Soya chunk pulao',d:'Vegetarian',p:28,i:['soya','rice','peas'],how:'Boil and squeeze soya chunks. Cook with spices, vegetables and rice until tender.'},{n:'Moong dal chilla with curd',d:'Vegetarian',p:24,i:['moong','curd','onion'],how:'Soak moong dal, blend with ginger and spices, mix in onion and make thin pancakes on a hot pan. Serve with curd.'}];
-const blank={profile:{name:'',age:23,weight:70,height:175,goal:'Lean muscle',diet:'Non-vegetarian',income:0,stepsGoal:5000},checks:{},steps:{},runs:{},expenses:[]};
+const KEY='dinflow-v1'
+const nameDays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
+const plan=routines.plan
+const taskNames={
+  Gym:'Gym completed',
+  Move:'Movement goal reached',
+  Food:'Meals on track',
+  Dev:'Coding complete'
+}
+const blank={
+  profile:{name:'',age:23,weight:70,height:175,goal:'Lean muscle',diet:'Non-vegetarian',income:0,stepsGoal:5000},
+  checks:{},steps:{},runs:{},expenses:[]
+}
 let tab = 'Today'
 let store, paused = false
 const el = id => document.getElementById(id)
@@ -23,6 +33,7 @@ function today(){return iso(new Date())}
 function save(next,restore=false){
   if(!store) throw Error('Browser storage is unavailable.')
   store.commit(next,restore)
+  if(restore)drafts.reset()
   state = store.value
   notice()
 }
@@ -33,6 +44,12 @@ function commit(next,refresh=true,restore=false){
   try { save(next,restore) }
   catch(error){ notice(saveError(error)); draw(); return false }
   if(refresh) draw()
+  return true
+}
+function submitDraft(id,next){
+  if(!commit(next,false))return false
+  drafts.clear(id)
+  draw()
   return true
 }
 function safe(x){return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -199,6 +216,7 @@ function paint(h,count,idx){
   const focusId=document.activeElement?.id
   const focusIndex=Array.from(el('view').querySelectorAll(controls)).indexOf(document.activeElement)
   el('view').innerHTML=h
+  drafts.restore()
   if(tab==='Dev')session(today())
   if(tab==='Gym')tickTimer()
   if(tab==='Dev')refreshEvents()
@@ -269,8 +287,7 @@ el('view').addEventListener('change',({target})=>{
   const key=today()
   if(target.id==='backupFile')return importData(target)
   if(target.id==='excycle'){
-    el('daysField').hidden=target.value==='monthly'
-    el('exdays').disabled=el('daysField').hidden
+    drafts.updateFrequency()
     return
   }
   if(profile || ['steps','runs'].includes(target.id)){
@@ -291,6 +308,7 @@ el('view').addEventListener('change',({target})=>{
         if(id==='steps'){
           el('moveProgress').textContent=stepPercent(value)+'%'
           el('stepTotal').textContent=fmt(value)
+          el('distanceLeft').textContent=stepGap(value)
           el('ring').style.setProperty('--percentage',stepPercent(value)+'%')
         }
         el('trend').innerHTML=trend()
@@ -300,22 +318,14 @@ el('view').addEventListener('change',({target})=>{
   }else if(habit){
     const before=growth()
     const checked=target.checked
-    const draft = tab==='Dev' ? new FormData(el('practice')) : null
     if(commit({...state,checks:{...state.checks,[key+'-'+habit]:checked}}) && checked){
       if(!before.night && growth().night)notify('Night sky unlocked · Open Pip’s wardrobe')
       else if(!before.earned.has(habit))notify(journey.outfits[pages.indexOf(habit)]+' unlocked · Tap Pip’s level')
       const row=document.querySelector('.action.habit-'+pages.indexOf(habit))
       motion.play(row?.querySelector('.badge'),[{transform:'none'},{transform:'translateY(-5px) rotate(-6deg)'},{transform:'none'}],360)
     }
-    if(draft){
-      el('practice').elements.note.value=draft.get('note')
-      el('practice').elements.minutes.value=draft.get('minutes')
-    }
   }else if(position!==undefined){
-    const indices=new Set(state.workouts?.[key]||[])
-    if(target.checked)indices.add(Number(position))
-    else indices.delete(Number(position))
-    commit({...state,workouts:{...state.workouts,[key]:[...indices]}})
+    commit(coach.logExercise(state,key,liftsFor(dayIndex()).length,Number(position),target.checked))
   }
 })
 
@@ -324,7 +334,7 @@ el('view').addEventListener('submit',event=>{
   const form=event.target
   if(form.id==='practice'){
     const entry={note:form.elements.note.value.trim(),minutes:Number(form.elements.minutes.value)}
-    if(commit({...state,practice:{...state.practice,[today()]:entry}}))notify('Practice saved')
+    if(submitDraft('practice',{...state,practice:{...state.practice,[today()]:entry}}))notify('Practice saved')
   }
   if(form.id==='expense'){
     const expense={
@@ -337,7 +347,7 @@ el('view').addEventListener('submit',event=>{
       el('exname').reportValidity()
       return
     }
-    if(commit({...state,expenses:[...state.expenses,expense]})){
+    if(submitDraft('expense',{...state,expenses:[...state.expenses,expense]})){
       el('addCost').focus({preventScroll:true})
       notify('Expense added')
     }

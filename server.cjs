@@ -36,7 +36,18 @@ function createHost(config,request=fetch){
   const db=new DatabaseSync(dbPath)
   db.exec('CREATE TABLE IF NOT EXISTS snapshots(version INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, saved INTEGER NOT NULL, data TEXT NOT NULL); CREATE INDEX IF NOT EXISTS user_versions ON snapshots(owner,version)')
   const versions=db.prepare('SELECT version,saved FROM snapshots WHERE owner=? ORDER BY version DESC LIMIT 5')
-  const sessions=new Map(),quotas=new Map()
+  const sessions=new Map()
+  // Reserve a request atomically before calling the provider. One row per account.
+  db.exec(`CREATE TABLE IF NOT EXISTS suggestion_usage(
+    owner TEXT PRIMARY KEY, day TEXT NOT NULL, used INTEGER NOT NULL
+  )`)
+  const reserveSuggestion=db.prepare(`
+    INSERT INTO suggestion_usage(owner,day,used) VALUES (?,date('now'),1)
+    ON CONFLICT(owner) DO UPDATE SET
+      used=CASE WHEN day=excluded.day THEN used+1 ELSE 1 END,
+      day=excluded.day
+    WHERE day<>excluded.day OR used<10
+  `)
   const files=new Set([...fs.readFileSync(path.join(__dirname,'sw.js'),'utf8').matchAll(/'\.\/([\w-]+\.\w+)'/g)].map(m=>'/'+m[1]))
   files.add('/sw.js')
   const redirectURI=origin+'/api/callback'
@@ -108,11 +119,7 @@ function createHost(config,request=fetch){
       if(!key)fail(503)
       const {pending,weekly}=body
       if(!Number.isInteger(weekly)||weekly<0||weekly>28||!Array.isArray(pending)||pending.length>4||!pending.every(h=>habits.includes(h)))fail(400)
-      const day=new Date(now).toISOString().slice(0,10)
-      const used=quotas.get(owner)
-      const count=used?.day===day?used.count:0
-      if(count>=10)fail(429)
-      quotas.set(owner,{day,count:count+1})
+      if(!reserveSuggestion.run(owner).changes)fail(429)
       const reply=await upstream('https://api.openai.com/v1/responses',post({
         model:config.OPENAI_MODEL||'gpt-4.1-mini',store:false,max_output_tokens:120,
         instructions:'You are Pip, a friendly planner. Suggest one practical organization step for an unfinished habit, or celebrate if all are done. Under 40 words. No health, diet, exercise or financial advice. Plain text.',

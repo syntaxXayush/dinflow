@@ -11,7 +11,7 @@
   <a href="#inside-the-app"><b>Inside the app</b></a>
 </p>
 
-## Dinflow 3.0
+## Dinflow 3.1
 
 **Dinflow is an offline-first daily planner for workouts, movement, meals and coding.** Check off a habit, review your week or plan your monthly budget. The GitHub Pages version works without an account or API key. An [optional server](HOSTING.md) adds GitHub sign-in, manual backup sync and AI suggestions.
 
@@ -24,9 +24,22 @@ Choose **Set up my day** to tell Pip your name, fitness goal, step target, diet 
   <img src="art/mobile.webp" width="24%" alt="Phone dashboard with a bottom navigation bar and the four check-ins">
 </p>
 
+### A closer look on mobile
+
+<p align="center">
+  <img src="art/training.webp" width="23%" alt="Training shows the next exercise, selected session length and rest timer">
+  <img src="art/kitchen.webp" width="23%" alt="Kitchen with today's recipe, a swap button and ingredient search">
+  <img src="art/practice.webp" width="23%" alt="Code practice with today's solves, minutes and a weekly total">
+  <img src="art/money.webp" width="23%" alt="Monthly budget with remaining cash and an Add cost shortcut">
+</p>
+
+- **Training** keeps a record of the exercises in each session. Finish both movements in a quick workout and history shows **2/2**. For older logs with no saved plan, history shows how many you completed. Shorter sessions favour exercises you’ve done less recently in the same rotation.
+- **Kitchen** lets you swap today’s dish without opening the weekly menu. The new choice repeats on that weekday for your selected diet.
+- **Code practice and Money** keep unsaved notes, minutes, problem titles and costs in the current tab. Switch screens or reload to resume. Save or choose **Discard** to clear a draft. Practice and solve drafts expire when the local day changes. If session storage is unavailable, drafts only last until reload. Backups exclude drafts.
+
 ## My guide
 
-After setup or your first check-in, open **My guide** on Today. Pip suggests one next action based on your preferences, time of day and logs. Finish a workout or reach your step target and the suggestion updates. Local recommendations also work offline.
+After setup or your first check-in, open **My guide** on Today. Pip suggests one next action based on your preferences, time of day and logs. Pip recognises a saved solve even when you haven’t logged any minutes. You decide when to tick Dev. Local recommendations also work offline.
 
 Tap **Weekly challenge** to choose three active days, all four habits or twelve check-ins. Each check-in earns 10 XP. Badges reflect your history, including corrections. The challenge runs Monday through Sunday. Weekly review shows a rolling seven days.
 
@@ -79,7 +92,7 @@ Enter your monthly take-home pay in **Profile**. In **Money**, add a ₹20 metro
 
 Choose a light or dark theme in Profile or use the sun and moon button. Dinflow keeps the theme and motion preferences on this device.
 
-Pip floats above the dashboard, cards appear in sequence, and a burst of confetti marks a completed goal. Use the pause button in the header to turn off motion. With **Reduce Motion** on, the app skips movement automatically. The illustrations in this README also respect your device’s motion preference.
+Pip floats above the dashboard and leans towards your cursor. The navigation highlight slides between tabs, cards appear in sequence and a burst of confetti marks a completed goal. Use the pause button in the header to turn off motion. With **Reduce Motion** on, the app skips movement automatically. The illustrations in this README also respect your device’s motion preference.
 
 ## Run locally
 
@@ -120,6 +133,9 @@ After a release, open Dinflow online. Save unfinished forms and tap **Update now
 | --- | --- |
 | [app.js](app.js) | Renders the planner, records check-ins and handles tips and celebrations. |
 | [screens.js](screens.js) | Builds habit cards, weekly review, the four habit tools, Money and Profile. |
+| [highlights.js](highlights.js) and [highlights.css](highlights.css) | Show the next exercise, dish of the day, step target, coding totals and budget shortcuts. |
+| [catalog.js](catalog.js) | Defines the training schedule, exercise IDs and recipes. Keep IDs stable for saved sessions. |
+| [drafts.js](drafts.js) | Restores unfinished forms and clears drafts after submission, discard or backup restore. |
 | [studio.js](studio.js) and [studio.css](studio.css) | Render the wardrobe, setup sheet, calendar, meal planner and interactive charts. |
 | [coach.js](coach.js) and [daily.js](daily.js) | Choose the next habit, calculate rewards and adjust workout length. |
 | [connect.js](connect.js) | Handles phone motion, reminders, coding logs and public events. |
@@ -147,7 +163,7 @@ node render-art.cjs --check
 
 After editing Pip’s scene, run `node render-art.cjs` to regenerate the six self-contained illustrations. The app loads `pip.webp` and `poses.webp`. The four outfit images in `art/` are exported separately for GitHub. The README uses a PNG copy in `art/pip.png` so SVG renderers can display the robot without external requests.
 
-For the optional browser checks, install Playwright locally. The tests start their own loopback server, use temporary browser contexts and check navigation, motion controls, check-ins and offline reloads in Chromium at 1280, 390 and 320 pixels and WebKit at 390 pixels. These are simulated viewports. For a release, also test installation, updates and offline use on a physical phone.
+For the optional browser checks, install Playwright locally. The tests start their own loopback server, use temporary browser contexts and check navigation, motion controls, check-ins, workout history, meal swaps, form drafts and offline reloads in Chromium at 1280, 390 and 320 pixels and WebKit at 390 pixels. These are simulated viewports. For a release, also test installation, updates and offline use on a physical phone.
 
 ```sh
 npm install --no-save --no-package-lock playwright@1.58.2

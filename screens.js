@@ -11,18 +11,19 @@ function checkRow(k){
 
 function overview(idx){
   const steps=state.steps[today()]||0
+  const next=coach.next(state).habit
   const items=[
-    [idx===6?'Recovery':plan[idx].split(' · ')[0]+' day',idx===6?'Mobility & rest':sessionItems(idx).length+' exercises'],
+    [idx===6?'Recovery':routines.rotation[idx]+' day',idx===6?'Mobility & rest':sessionItems(idx).length+' exercises'],
     ['Walk or run',fmt(steps)+' / '+fmt(state.profile.stepsGoal)+' steps'],
     ['Meals',mealFor(idx).n],
-    ['Code practice',state.practice?.[today()]?.minutes ? state.practice[today()].minutes+' min logged':'LeetCode or GitHub']
+    ['Code practice',coach.codingSummary(state,today())||'LeetCode or GitHub']
   ]
   const actions=['Workout','Log steps','Recipes','Log code']
   const cards=activity.habits.map((habit,i)=>{
     const streak=streakFor(habit)
     return `<article class="action card habit-${i+1} ${done(habit)?'finished':''}">
       <button class="openHabit" data-page="${habit}" aria-label="Open ${habit}">
-        <span class="kicker">${icon(i+1)}${habit}</span>
+        <span class="kicker">${icon(i+1)}${habit}${done(habit)?'<b>Done</b>':habit===next?'<b>Next</b>':''}</span>
         ${sprite(i+1)}
         <strong>${items[i][0]}</strong>
         <small>${items[i][1]}</small>
@@ -80,27 +81,29 @@ function weekView(){
 
 function historyPanel(k){
   return `<section class="card habit-${pages.indexOf(k)}">
-    <h2>${k} streak</h2>${hist(k)}${checkRow(k)}
+    <div class="heading"><h2>${k} streak</h2><span class="tag">${streakFor(k)} days</span></div>${hist(k)}
   </section>`
 }
 function rotation(list,idx){
   return list.map((item,i)=>`<div class="row schedule ${i===idx?'selected':''}"><b>${nameDays[i]}</b><span>${item}</span></div>`).join('')
 }
 function gymScreen(idx){
-  const type=plan[idx].split(' · ')[0]
+  const type=routines.rotation[idx]
   const items=sessionItems(idx)
-  const checked=(state.workouts?.[today()]||[]).filter(i=>i<items.length)
+  const checked=items.filter(({id})=>state.workouts?.[today()]?.includes(id)).map(item=>item.id)
   return `<div class="split"><section class="card">
     <div class="heading"><h2>${idx===6?'Recovery':type+' session'}</h2><span class="tag">${checked.length} / ${items.length}</span></div>
+    ${trainingPreview(idx,items,checked)}
     ${idx===6?'':sessionControl(items)}
     ${restPanel()}
-    <p class="caption">Check off each exercise as you go. Mark Gym complete when you’re finished.</p>
-    ${items.map((item,i)=>{
-      const [name,reps]=item.split(' · ')
+    <h3>Exercise list</h3>
+    ${items.map(({title,id:i})=>{
+      const [name,reps]=title.split(' · ')
       return `<div class="row lift"><label class="row liftItem"><input type="checkbox" data-exercise="${i}" ${checked.includes(i)?'checked':''}>
         <span>${name}<small>${reps||'At your own pace'}</small></span></label>
         <button class="tool" data-demo="${i}" aria-label="Watch ${name}">${icon(9)}</button></div>`
     }).join('')}
+    ${checkRow('Gym')}
     <p class="caption">Warm up, use a comfortable load and stop if you feel pain.</p>
   </section>
   <aside>${historyPanel('Gym')}${gymHistory()}<section class="card"><h2>Training week</h2>${rotation(plan,idx)}</section></aside></div>`
@@ -110,7 +113,7 @@ function moveScreen(){
   const steps=state.steps[today()]||0
   return `<div class="split"><section class="card">
     <h2>Daily steps</h2>
-    <div class="movementSummary">
+    <div class="movementSummary focusPanel habit-2">
       <div class="ring" id="ring" style="--percentage:${stepPercent(steps)}%"><b id="moveProgress">${stepPercent(steps)}%</b></div>
       <div><b id="stepTotal" class="stat">${fmt(steps)}</b><small>of ${fmt(state.profile.stepsGoal)} steps</small>
       <button data-page="Profile" class="textButton">Change goal ${icon(7)}</button></div>
@@ -119,11 +122,12 @@ function moveScreen(){
       <label class="field">Steps today<input id="steps" inputmode="numeric" min="0" type="number" max="10000000" value="${steps}" required></label>
       <label class="field">Run (km)<input id="runs" min="0" max="1000000" step="any" inputmode="decimal" type="number" value="${state.runs[today()]||0}" required></label>
     </div>
-    <p class="caption">Enter totals or count a walk. Mark Move when you meet your goal.</p>
-    <button class="secondary" id="walk">Count a walk ${icon(2)}</button>
+    <div class="walkLine"><button class="primary" id="walk">${icon(2)} Count a walk</button>
+      <small id="distanceLeft">${stepGap(steps)}</small></div>
+    ${checkRow('Move')}
   </section>
-  <aside>${historyPanel('Move')}
-    <section class="card" id="trend">${trend()}</section>
+  <aside><section class="card" id="trend">${trend()}</section>
+    ${historyPanel('Move')}
   </aside></div>`
 }
 
@@ -138,22 +142,25 @@ function recipeResults(){
 function foodScreen(idx){
   const diet=state.profile.diet
   return `<div class="split"><section class="card">
-    <h2>What’s in your kitchen?</h2>
+    ${featuredMeal(idx)}
+    ${checkRow('Food')}
+    <h2 class="nextHeading">Find a recipe</h2>
     <label class="field">Diet<select data-profile="diet">${choices(['Vegetarian','Non-vegetarian'],diet)}</select></label>
     <label class="field">Ingredients<input id="ingredients" type="search" placeholder="${diet==='Vegetarian'?'paneer, tomato':'eggs, onion'}" value="${safe(ingredients)}"></label>
     <div id="matches">${recipeResults()}</div>
     <p class="caption">Protein estimates vary with portion size.</p>
   </section>
-  <aside>${historyPanel('Food')}<section class="card"><h2>My weekly menu</h2>
+  <aside><section class="card"><h2>My weekly menu</h2>
     ${menuEditor(idx)}
-  </section></aside></div>`
+  </section>${historyPanel('Food')}</aside></div>`
 }
 
 function devScreen(){
   const entry=state.practice?.[today()]||{}
   const recent=Object.entries(state.practice||{}).filter(([,item])=>item.note||item.minutes).sort(([a],[b])=>b.localeCompare(a)).slice(0,7)
-  return `<div class="split"><section class="card">
+  return `<div class="split"><div><section class="card">
     <div class="heading"><h2>Practice log</h2><span class="tag">${streakFor('Dev')}-day streak</span></div>
+    ${practiceStats()}
     <form id="practice">
       <label class="field">What did you work on?<textarea name="note" maxlength="240" rows="4" placeholder="Problem solved or feature built">${safe(entry.note||'')}</textarea></label>
       <label class="field">Minutes today<input name="minutes" type="number" inputmode="numeric" required min="0" max="1440" value="${entry.minutes||0}"></label>
@@ -161,8 +168,8 @@ function devScreen(){
     </form>
     <p class="caption">Mark Dev after coding, solving a problem or making a GitHub contribution.</p>
     ${checkRow('Dev')}
-  </section>
-  <aside>${calendar()}${developerTools()}
+  </section>${calendar()}</div>
+  <aside>${developerTools()}
     <section class="card"><h2>Recent practice</h2>
     ${recent.map(([date,item])=>`<div class="entry"><small>${shortDate.format(new Date(date+'T12:00:00'))} · ${item.minutes} min</small>${safe(item.note)}</div>`).join('')||'<p class="caption">Your seven most recent sessions will appear here.</p>'}
     </section>
@@ -174,8 +181,13 @@ function moneyScreen(){
   const {left,spent}=planner.budget(income,state.expenses)
   return `<div class="split">
     <div><section class="card">
-      <h2>After expenses</h2>
-      <div class="stat ${left<0?'negative':''}">${money(left)}</div>
+      <div class="balance">
+        <small>After expenses</small>
+        <div class="stat ${left<0?'negative':''}">${money(left)}</div>
+        <div class="costTrack"><span style="width:${income?Math.min(100,spent*100/income):0}%"></span></div>
+        <div class="walkLine"><span>${income?fmt(spent*100/income)+'% of income spent':'Set income in Profile'}</span>
+        <button id="jumpCost">${icon(13)} Add cost</button></div>
+      </div>
       <div class="row">Take-home pay<button class="textButton" data-page="Profile">${money(income)} ${icon(7)}</button></div>
       <div class="row">Monthly costs<b>${money(spent)}</b></div>
       <details><summary>50/30/20 reference ${icon(7)}</summary>
@@ -206,7 +218,9 @@ function profileScreen(){
   const field=(key,label,attrs)=>`<label class="field">${label}<input data-profile="${key}" ${attrs} value="${safe(state.profile[key])}"></label>`
   const number='type="number" min="0" max="100000000000" inputmode="decimal" step="any" required'
   return `<div class="split">
-    <section class="card"><h2>About you</h2>
+    <section class="card">
+      <div class="identity"><span class="avatar">${safe(Array.from(state.profile.name.trim())[0]?.toUpperCase()||'P')}</span>
+        <div><h2>About you</h2><small>${state.profile.goal} · Level ${growth().level}</small></div></div>
       ${field('name','Name','autocomplete="given-name" maxlength="45"')}
       <div class="movement">
         ${field('age','Age','type="number" inputmode="numeric" min="0" max="130" required')}

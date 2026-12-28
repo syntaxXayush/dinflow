@@ -112,22 +112,24 @@ function calendar(){
   const tiles=Array.from({length:98},(_,i)=>{
     const date=activity.daysAgo(now,97-i),key=iso(date)
     const time=state.practice?.[key]?.minutes||0
+    const solves=state.solves?.[key]?.length||0
     const checked=done('Dev',key)
     minutes+=time
     if(checked)days++
-    const intensity=time>=60?4:time>=30?3:time?2:checked?1:0
-    const label=shortDate.format(date)+' · '+time+' min · '+(checked?'Checked in':'No tick')
+    const intensity=time>=60?4:time>=30?3:time?2:checked||solves?1:0
+    const label=shortDate.format(date)+' · '+time+' min · '+solves+' solved · '+(checked?'Checked in':'No tick')
     return `<button class="c${intensity}" tabindex="${i===97?0:-1}" data-contribution="${key}" title="${label}" aria-label="${label}" aria-pressed="${i===97}"></button>`
   }).join('')
   return `<section class="card"><h2>Code calendar</h2>
     <p>${fmt(minutes)} min · ${days} check-ins in 14 weeks</p>
     <div class="contributions">${tiles}</div>
-    <small class="legend"><i class="c1"></i>Tick only <i class="c2"></i>1–29 <i class="c3"></i>30–59 <i class="c4"></i>60+ min</small>
+    <small class="legend"><i class="c1"></i>Tick or solve <i class="c2"></i>1–29 <i class="c3"></i>30–59 <i class="c4"></i>60+ min</small>
     <p id="session" role="status"></p></section>`
 }
 function session(key){
   const item=state.practice?.[key]
   el('session').textContent=fullDate.format(new Date(key+'T12:00:00'))+' · '+(item?.minutes||0)+' min'+
+    (state.solves?.[key]?.length?' · '+state.solves[key].length+' solved':'')+
     (done('Dev',key)?' · Checked in':' · No tick')+(item?.note?' — '+item.note:'')
 }
 const segments=['#ad95e7','#719fec','#f2b758','#5acac1','#ef83a7','#fd946c']

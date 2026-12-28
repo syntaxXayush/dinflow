@@ -30,7 +30,7 @@ The server keeps the latest five snapshots per GitHub account and rejects an upl
 
 Snapshots are plain JSON in SQLite. Protect the disk, restrict access, maintain separate encrypted backups and test restore procedures. Five versions on one disk cannot protect against loss of that disk. Deleting snapshots from the app does not remove copies from separately managed backups.
 
-Sessions expire after 24 hours or a process restart. The provider token is used to read account identity during sign-in and is not stored. AI suggestions require an explicit button press. Only unfinished habit names and the current week’s check-in count are sent as planner data. Set a provider budget before enabling AI. The per-account limit of ten requests per UTC day resets on process restart.
+Sessions expire after 24 hours or a process restart. The provider token is used to read account identity during sign-in and is not stored. AI suggestions require an explicit button press. Only unfinished habit names and the current week’s check-in count are sent as planner data. Set a provider budget before enabling AI. Each account gets ten requests per UTC day. SQLite keeps the account ID, UTC date and count in one row, separate from planner backups. The counter survives restarts and backup deletion. Requests count even when the provider fails. The next request after midnight UTC starts a fresh count.
 
 ## Verification
 

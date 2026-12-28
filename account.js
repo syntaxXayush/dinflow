@@ -8,7 +8,9 @@ async function api(path,body){
     ...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}),
     signal:AbortSignal.timeout(18000)
   })
-  if(response.status===409)throw Error('A newer backup exists. Refresh versions before uploading.')
+  if(response.status===409)throw Error('Account or backups changed. Reopen Sync & backups and check the current versions.')
+  if(response.status===413)throw Error('Backup exceeds the 2 MiB upload limit. Export a local copy in Profile.')
+  if(response.status===429)throw Error('Daily AI limit reached. Try after midnight UTC.')
   if(response.status===401)throw Error('Sign in again to continue.')
   if(!response.ok)throw Error('Service unavailable. Please try later.')
   return response.json()
@@ -96,7 +98,10 @@ async function prepareAI(){
       try{
         const result=await api('suggest',{login:info.login,pending:coach.next(state).pending,weekly:coach.report(state).weekly})
         text.textContent=result.text
-      }catch{text.textContent='AI is unavailable. Your daily guide still works offline.'}
+      }catch(e){
+        const message=e.name==='Error'?e.message:'AI is unavailable.'
+        text.textContent=message+' Your daily guide still works offline.'
+      }
       finally{btn.disabled=false}
     }
   }catch{panel.textContent='AI suggestions are offline.'}
