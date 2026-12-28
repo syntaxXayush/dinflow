@@ -36,15 +36,9 @@ function commit(next,refresh=true,restore=false){
   return true
 }
 function safe(x){return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function money(x){return '₹'+Math.round(x).toLocaleString('en-IN')}
-function done(k,d){return !!state.checks[(d||today())+'-'+k]}
-function toggle(k,v){
-  if(commit({...state,checks:{...state.checks,[today()+'-'+k]:v}}) && v){
-    const row = el('view').querySelectorAll('.action')[pages.indexOf(k)-1]
-    motion.play(row?.querySelector('.badge'),[{transform:'scale(.9)'},{transform:'scale(1.1) rotate(-5deg)'},{transform:'none'}],330)
-  }
-}
-function checkRow(k){return '<label class="row"><span>'+safe(taskNames[k])+'</span><input type="checkbox" '+(done(k)?'checked':'')+' onchange="toggle(\''+k+'\',this.checked)"></label>'}
+const fmt = n=>Number(n).toLocaleString('en-IN',{maximumFractionDigits:2})
+const money = n=>(n<0?'−':'')+'₹'+fmt(Math.abs(n))
+function done(k,d=today()){return !!state.checks[d+'-'+k]}
 function hist(habit){
   const now = new Date()
   let out = '<div class="heat">'
@@ -55,29 +49,9 @@ function hist(habit){
   const streak = activity.streak(state.checks,habit,now)
   return out+`</div><p class="caption">${streak}-day current streak · 14-week activity chart</p>`
 }
-function field(key,label,type){
-  const min = key==='stepsGoal' ? 1 : 0
-  const attrs = type==='number' ? `min="${min}" step="${['age','stepsGoal'].includes(key)?1:'any'}" required` : 'autocomplete="given-name"'
-  return `<label class="field">${label}<input type="${type}" ${attrs} value="${safe(state.profile[key])}"
-    onchange="if(this.reportValidity()){setProfile('${key}',this.value,'${type}');this.defaultValue=this.value}else this.value=this.defaultValue"></label>`
-}
-function setProfile(k,v,type){
-  const value = type==='number' ? Number(v) : v
-  commit({...state,profile:{...state.profile,[k]:value}},tab!=='Profile')
-}
-function update(k,v){
-  const value = Number(v)
-  if(Number.isFinite(value) && value>=0 && (k!=='steps' || Number.isSafeInteger(value))){
-    if(commit({...state,[k]:{...state[k],[today()]:value}},false) && k==='steps'){
-      el('moveProgress').textContent = stepPercent(value)+'% of step goal'
-    }
-  }else draw()
-}
-function stepPercent(steps){ return Math.min(100,Math.round(steps*100/(state.profile.stepsGoal||1))) }
-function expenseTotal(){return state.expenses.reduce(function(sum,e){return sum+Number(e.amount)*(e.cycle==='daily'?Number(e.days):1)},0)}
 const pages = ['Today','Gym','Move','Food','Dev','Money','Profile']
 const hues = ['#ffacd9','#ff9a69','#7bdafa','#ffda7e','#c5a6ff','#74efbf','#ffadce']
-const labels = ['','Training','Walk or run','Meals','Code practice','Monthly budget','Your profile']
+const labels = ['','Training','Movement','Kitchen','Code practice','Monthly budget','Your profile']
 const icons = [
  'M3 10 12 3l9 7v10h-6v-7H9v7H3Z',
  'M2 10v4m3-7v10m3-12v14m8-14v14m3-12v10m3-7v4M8 12h8',
@@ -86,78 +60,68 @@ const icons = [
  'M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
  'M21 9H5C1 9 2 5 5 5l13-2v5M3 7v11q0 2 2 2h16V9m0 4h-6v3h6',
  'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21q0-8 8-8t8 8Z',
- 'M9 6l6 6-6 6','M8 5v14m8-14v14','M6 4v16l13-8Z'
+ 'M9 6l6 6-6 6','M8 5v14m8-14v14','M6 4v16l13-8Z',
+ 'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z',
+ 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+ 'M3 6h18v15H3zM7 3v6m10-6v6M3 11h18',
+ 'M12 5v14M5 12h14',
+ 'M6 6l12 12M18 6 6 18',
+ 'M6 18 18 6M6 6h12v12',
+ 'M5 5h14v14H5zM9 9h6v6H9z'
 ]
 const icon = i => `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[i]}"/></svg>`
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const motion = createMotion(reduced,paused,document.documentElement,el('motion'))
 let activePage, pose, previousCount, resetTip, lastDay=today()
+
+let weekOffset=0, chartsOpen=false, ingredients='', toastTimer, undoAction
+const shortDate = new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short'})
+const fullDate = new Intl.DateTimeFormat('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
+
+function notify(text,undo){
+  clearTimeout(toastTimer)
+  el('toastText').textContent=text
+  el('toast').hidden=false
+  el('undo').hidden=!undo
+  undoAction=undo
+  toastTimer=setTimeout(()=>{el('toast').hidden=true;undoAction=null},undo?8000:2700)
+}
+el('undo').onclick=()=>{el('toast').hidden=true;undoAction?.();undoAction=null}
 function go(name){
+  if(!pages.includes(name)) return
   if(name==='Today') weekOffset=0
+  if(name!==tab) history.pushState(null,'','#'+name.toLowerCase())
   tab=name
   draw()
   window.scrollTo(0,0)
 }
-function overview(idx){
- const summary=[null,plan[idx],Number(state.steps[today()]||0).toLocaleString()+' of '+Number(state.profile.stepsGoal).toLocaleString()+' steps',state.profile.diet+' menu','LeetCode or GitHub']
- const rows=[1,2,3,4].map(i=>`<div class="action" style="--tint:${hues[i]}">
-  <button onclick="go('${pages[i]}')"><span class="badge">${icon(i)}</span>
-  <span><strong>${i===1&&idx===6?'Recovery':labels[i]}</strong><small>${safe(summary[i])}</small></span></button>
-  ${checkRow(pages[i])}</div>`).join('')
- return `<div class="overview"><section class="card"><h2>Today's plan</h2>${rows}</section>
- <section class="card review">
-   <div id="week">${weekView()}</div>
-   <details ${chartsOpen?'open':''} ontoggle="chartsOpen=this.open">
-     <summary>14-week activity charts</summary>
-     ${activity.habits.map((k,i)=>`<div style="--hue:${hues[i+1]}">
-       <button class="activityLink" onclick="go('${k}')">${k} ${icon(7)}</button>${hist(k)}
-     </div>`).join('')}
-   </details>
- </section></div>`
+function route(){
+  tab=pages.find(p=>p.toLowerCase()===location.hash.slice(1))||'Today'
+  draw()
 }
-
-let weekOffset = 0, chartsOpen = false
-const shortDate = new Intl.DateTimeFormat('en-IN',{day:'numeric', month:'short'})
-const fullDate = new Intl.DateTimeFormat('en-IN',{weekday:'long', day:'numeric', month:'long', year:'numeric'})
-
-function weekView(){
-  const {days,checks,steps,km} = activity.week(state,weekOffset)
-  const names = activity.habits.map((name,i)=>`<span style="color:${hues[i+1]}">${name}</span>`).join('')
-  const columns = days.map(({date,key,completed},i)=>{
-    const marks = activity.habits.map((name,j)=>completed.includes(name)
-      ? `<span class="mark hit" style="background:${hues[j+1]}">✓</span>`
-      : '<span class="mark"></span>').join('')
-    const label = completed.length ? completed.join(', ')+' complete' : 'No check-ins'
-    return `<button class="day" data-day="${key}" onclick="editEntry(this.dataset.day)"
-      aria-label="Edit ${fullDate.format(date)}. ${label}" aria-haspopup="dialog"
-      ${!weekOffset && i===6?'aria-current="date"':''}>
-      <span class="dayLabel">${nameDays[(date.getDay()+6)%7].slice(0,2)}<b>${date.getDate()}</b></span>
-      ${marks}</button>`
-  }).join('')
-  return `<div class="weekHeader">
-    <div><h2>Weekly review</h2>
-    <small aria-live="polite">${shortDate.format(days[0].date)} – ${shortDate.format(days[6].date)}</small></div>
-    <button id="older" onclick="changeWeek(1)" aria-label="Previous week" ${weekOffset===activity.weeks-1?'disabled':''}>${icon(7)}</button>
-    <button id="newer" onclick="changeWeek(-1)" aria-label="Next week" ${weekOffset===0?'disabled':''}>${icon(7)}</button>
-  </div>
-  <div class="weekGrid"><div class="habitNames">${names}</div>${columns}</div>
-  <p class="caption">Select a day to edit its entries.</p>
-  <div class="totals">
-    <small><b>${checks}/28</b>Check-ins</small>
-    <small><b>${steps.toLocaleString('en-IN')}</b>Steps</small>
-    <small><b>${km.toLocaleString('en-IN',{maximumFractionDigits:2})}</b>Run (km)</small>
-  </div>`
+window.addEventListener('hashchange',route)
+function setTheme(dark){
+  document.documentElement.dataset.theme=dark?'dark':'light'
+  document.querySelector('[name="theme-color"]').content=dark?'#161621':'#f8f8fc'
+  el('theme').innerHTML=icon(dark?11:10)
+  el('theme').setAttribute('aria-label',dark?'Use light theme':'Use dark theme')
+}
+let theme
+try {theme=localStorage.getItem('dinflow-theme')} catch {}
+setTheme(theme==='dark')
+el('theme').onclick=()=>{
+  setTheme(document.documentElement.dataset.theme!=='dark')
+  try { localStorage.setItem('dinflow-theme',document.documentElement.dataset.theme) } catch {}
 }
 
 function changeWeek(delta){
-  weekOffset = Math.max(0,Math.min(activity.weeks-1,weekOffset+delta))
-  el('week').innerHTML = weekView()
-  motion.play(el('week').querySelector('.weekGrid'),[{opacity:.4,transform:`translateX(${-delta*14}px)`},{opacity:1,transform:'none'}],240)
-  const button = el(delta>0?'older':'newer')
-  const target = button.disabled ? el(delta>0?'newer':'older') : button
-  target.focus({preventScroll:true})
+  weekOffset=Math.max(0,Math.min(activity.weeks-1,weekOffset+delta))
+  el('week').innerHTML=weekView()
+  motion.play(el('week').querySelector('.weekGrid'),[{opacity:.5,transform:`translateX(${-delta*15}px)`},{opacity:1,transform:'none'}],240)
+  const button=el(delta>0?'older':'newer')
+  ;(button.disabled?el(delta>0?'newer':'older'):button).focus({preventScroll:true})
 }
-
+el('cancelDay').onclick=()=>el('editor').close()
 function editEntry(key){
   const form = el('entry')
   const date = new Date(key+'T12:00:00')
@@ -191,78 +155,183 @@ el('entry').onsubmit = event => {
   }
   el('editor').close()
   draw()
+  notify("Day saved")
   document.querySelector(`[data-day="${key}"]`)?.focus({preventScroll:true})
 }
+
 function paint(h,count,idx){
- const i=pages.indexOf(tab), changed=activePage!==tab
- const complete=count===4
- const current=complete && !i?'Done':tab
- document.documentElement.style.setProperty('--hue',hues[i])
- if(!activePage){
-   el('tabs').innerHTML = pages.map(name=>`<button onclick="go('${name}')">${icon(pages.indexOf(name))}${name}</button>`).join('')
- }
- if(changed){
-   el('tabs').style.setProperty('--page',i)
-   el('tabs').querySelectorAll('button').forEach((button,j)=>{
-     if(i===j) button.setAttribute('aria-current','page')
-     else button.removeAttribute('aria-current')
-   })
- }
- if(current!==pose){
-   el('pip').innerHTML=robot(current)
-   pose=current
- }
- const greeting=state.profile.name?'Hey, '+state.profile.name+'!':'Hello there!'
- el('title').textContent=labels[i]||greeting
- const hints=[complete?'All four done. Nice work!':count+' of 4 daily goals complete',plan[idx],Number(state.profile.stepsGoal).toLocaleString()+' steps a day',state.profile.diet+' recipes','LeetCode or GitHub counts.',money(Number(state.profile.income)||0)+' take-home pay','Goals, preferences and backups']
- clearTimeout(resetTip)
- el('hint').textContent=hints[i]
- el('meter').hidden=!!i
- el('meter').setAttribute('aria-valuenow',count)
- el('meter').firstElementChild.style.transform='scaleX('+count/4+')'
- el('pip').onclick=()=>{
-   const tips=['Missed a day? Select it in Weekly review.','Tick for recovery on Sunday, too.','Change your step goal in Profile.','Try two ingredients separated by a comma.','Two activities still count as one day.','Add your commute as a daily cost.','Back up your streaks before switching devices.']
-   el('hint').textContent=complete&&!i?'Pip gives you a gold star!':tips[i]
-   clearTimeout(resetTip)
-   resetTip=setTimeout(()=>el('hint').textContent=hints[i],3500)
-   motion.cheer(complete&&!i)
- }
- const focused=document.activeElement
- const controls='input,button,select'
- const focusIndex=Array.from(el('view').querySelectorAll(controls)).indexOf(focused)
- el('view').innerHTML=h
- if(!changed&&focusIndex>=0)el('view').querySelectorAll(controls)[focusIndex]?.focus({preventScroll:true})
- if(changed) motion.enter()
- if(count>previousCount) motion.cheer(complete)
- activePage=tab
- previousCount=count
-}
-document.addEventListener('visibilitychange',()=>{
- if(!document.hidden&&lastDay!==today()){lastDay=today();draw()}
-})
-function draw(){var p=state.profile,idx=(new Date().getDay()+6)%7,doneCount=Object.keys(taskNames).filter(function(k){return done(k)}).length,h='';
-el('date').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',month:'short',day:'numeric'})
-if(tab==='Today')h=overview(idx)
-if(tab==='Gym'){var type=idx===6?'Recovery':['Push','Pull','Legs'][idx%3];h='<div class="grid"><div class="card"><h2>'+plan[idx]+'</h2><p class="muted">Warm up and use loads appropriate for your ability. Stop if you feel pain.</p>'+(exercise[type]||['Gentle walking, stretching and recovery']).map(function(x){return '<div class="row">'+x+'</div>'}).join('')+checkRow('Gym')+'</div><div class="card"><h2>Weekly training</h2>'+plan.map(function(x,i){return '<div class="row"><b>'+nameDays[i]+'</b><span>'+x+'</span></div>'}).join('')+'</div><div class="card"><h2>Workout streak</h2>'+hist('Gym')+'</div></div>'}
-if(tab==='Move'){var steps=Number(state.steps[today()]||0);h='<div class="grid"><div class="card"><h2>Walk or run</h2><label class="field">Steps today<input inputmode="numeric" min="0" type="number" value="'+steps+'" onchange="update(\'steps\',this.value)"></label><label class="field">Run distance in km<input min="0" step="any" inputmode="decimal" type="number" value="'+Number(state.runs[today()]||0)+'" onchange="update(\'runs\',this.value)"></label><p id="moveProgress">'+stepPercent(steps)+'% of step goal</p>'+checkRow('Move')+'</div><div class="card"><h2>Movement streak</h2>'+hist('Move')+'<p class="caption">Manual entry; Apple Health is not connected.</p></div></div>'}
-if(tab==='Food'){var filtered=recipes.filter(function(x){return x.d===p.diet});h='<div class="card"><h2>Indian high-protein meals</h2><label class="field">Diet<select onchange="setProfile(\'diet\',this.value,\'text\')">'+['Vegetarian','Non-vegetarian'].map(function(v){return '<option '+(p.diet===v?'selected':'')+'>'+v+'</option>'}).join('')+'</select></label><label class="field">What’s in your kitchen?<input id="ingredients" placeholder="eggs, rice, onion" oninput="matchRecipes(this.value)"></label><p class="caption" id="matches">Type ingredients for local meal suggestions.</p><div class="grid">'+filtered.map(function(x){return '<div class="recipe"><h3>'+x.n+'</h3><span class="tag">~'+x.p+'g protein*</span><p class="caption">'+x.i.join(' · ')+'</p><p>'+x.how+'</p></div>'}).join('')+'</div><p class="caption">*Rough protein examples; actual amounts depend on portions.</p>'+checkRow('Food')+hist('Food')+'</div><div class="card"><h2>7-day meal rotation</h2>'+['Eggs or paneer with roti','Dal, rice and curd','Chicken or soya pulao','Moong chilla and curd','Fish or rajma with rice','Chicken or paneer bowl','Seasonal vegetables and leftovers'].map(function(x,i){if(p.diet==='Vegetarian')x=x.replace('Eggs or ','').replace('Chicken or ','').replace('Fish or ','');return '<div class="row"><b>'+nameDays[i]+'</b><span>'+x+'</span></div>'}).join('')+'</div>'}
-if(tab==='Dev')h='<div class="grid"><div class="card"><h2>Build something daily.</h2><p class="muted">Complete one LeetCode problem, make meaningful GitHub progress or practice coding.</p>'+checkRow('Dev')+'<p class="caption">Manual tracking; not linked to GitHub or LeetCode APIs.</p></div><div class="card"><h2>Contribution heatmap</h2>'+hist('Dev')+'</div></div>';
-if(tab==='Money'){var income=Number(p.income)||0,spend=expenseTotal();h='<div class="grid"><div class="card"><h2>Monthly budget</h2><div class="stat">'+money(income)+'</div>'+[['Needs · 50%',income*.5],['Wants · 30%',income*.3],['Save / repay debt · 20%',income*.2],['Recorded expenses',spend],['After expenses',income-spend]].map(function(a){return '<div class="row"><span>'+a[0]+'</span><b>'+money(a[1])+'</b></div>'}).join('')+'<p class="caption">50/30/20 is a budgeting guideline, not investment advice.</p></div><div class="card"><h2>Add an expense</h2><form onsubmit="addExpense(event)"><label class="field">Description<input id="exname" required pattern=".*\\S.*" placeholder="Metro"></label><label class="field">Cost in ₹<input id="examount" required type="number" min="0" step=".01"></label><label class="field">Frequency<select id="excycle"><option value="daily">Per working day</option><option value="monthly">Monthly</option></select></label><label class="field">Working days per month<input id="exdays" type="number" min="1" max="31" value="22"></label><button class="primary">Add expense</button></form></div><div class="card"><h2>Regular expenses</h2>'+(state.expenses.map(function(e,i){return '<div class="row"><span>'+safe(e.name)+' · '+safe(e.cycle)+'</span><span>'+money(Number(e.amount)*(e.cycle==='daily'?Number(e.days):1))+' <button aria-label="Remove expense" onclick="removeExpense('+i+')">×</button></span></div>'}).join('')||'<p class="muted">Add your first expense.</p>')+'</div></div>'}
-if(tab==='Profile')h='<div class="card" style="max-width:620px"><h2>Your profile</h2><p class="muted">Personalized goals and backups. Saved on this device when storage is available.</p>'+[['name','Name','text'],['age','Age','number'],['weight','Weight in kg','number'],['height','Height in cm','number'],['income','Monthly take-home income in ₹','number'],['stepsGoal','Step goal','number']].map(function(f){return field(f[0],f[1],f[2])}).join('')+'<label class="field">Fitness goal<select onchange="setProfile(\'goal\',this.value,\'text\')">'+['Lean muscle','Build muscle','Improve endurance','Maintain fitness'].map(function(x){return '<option '+(p.goal===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select></label><button class="primary" onclick="exportData()">Export backup</button> <button class="tab" onclick="document.getElementById(\'backupFile\').click()">Import backup</button><input type="file" id="backupFile" accept=".json,application/json" hidden onchange="importData(this)"><p class="caption">Browser storage may be cleared; export backups regularly.</p></div>';paint(h,doneCount,idx)}
-function matchRecipes(v){var items=v.toLowerCase().split(',').map(function(x){return x.trim()}).filter(Boolean),result=recipes.filter(function(r){return r.d===state.profile.diet}).map(function(r){return {n:r.n,score:r.i.filter(function(i){return items.some(function(t){return t.includes(i)||i.includes(t)})}).length}}).filter(function(r){return r.score>0}).sort(function(a,b){return b.score-a.score});document.getElementById('matches').textContent=result.length?'Try '+result.map(function(r){return r.n+' ('+r.score+' matched)'}).join(' · '):'No matches yet — add ingredients or browse recipes below.'}
-function addExpense(e){
-  e.preventDefault()
-  const expense = {
-    name:el('exname').value.trim(),
-    amount:Number(el('examount').value),
-    cycle:el('excycle').value,
-    days:Number(el('exdays').value)||22
+  const i=pages.indexOf(tab), changed=activePage!==tab
+  const complete=count===4
+  const current=complete && !i?'Done':tab
+  document.title=(i?labels[i]:'Today')+' · Dinflow'
+  document.body.dataset.page=tab
+  if(!activePage){
+    const navButton=(name,j)=>`<button data-page="${name}" aria-label="${name}" class="link link${j}" title="${name}">${icon(j)}<span>${name}</span></button>`
+    el('tabs').innerHTML=`<div class="dock">${pages.slice(0,5).map(navButton).join('')}</div>${navButton('Money',5)}${navButton('Profile',6)}`
   }
-  if(!expense.name){el('exname').focus();return}
-  commit({...state,expenses:[...state.expenses,expense]})
+  if(changed){
+    el('tabs').querySelectorAll('button').forEach(button=>{
+      if(button.dataset.page===tab)button.setAttribute('aria-current','page')
+      else button.removeAttribute('aria-current')
+    })
+  }
+  if(current!==pose){
+    el('pip').innerHTML=robot(current)
+    pose=current
+  }
+  const name=state.profile.name.trim().split(/\s+/)[0]
+  const greeting=planner.greeting(new Date().getHours())+(name?', '+name:'')+'!'
+  el('title').textContent=labels[i]||greeting
+  el('date').innerHTML=icon(12)+new Date().toLocaleDateString('en-IN',{weekday:'long',month:'short',day:'numeric'})
+  const hints=[complete?'All four done. Nice work!':count+' of 4 daily goals complete',plan[idx],fmt(state.profile.stepsGoal)+' steps a day',state.profile.diet+' recipes','LeetCode, GitHub or your own project',money(state.profile.income)+' take-home pay','Goals, appearance and backups']
+  clearTimeout(resetTip)
+  el('hint').textContent=hints[i]
+  el('meter').hidden=!!i
+  el('meter').setAttribute('aria-valuenow',count)
+  el('meter').firstElementChild.style.transform='scaleX('+count/4+')'
+  el('pip').onclick=()=>{
+    const tips=['Missed a day? Select it in Weekly review.','Tick for recovery on Sunday, too.','Change your goal in Profile.','Separate ingredients with commas.','Save a note for your next session.','Add your commute as a daily cost.','Export a backup before switching devices.']
+    el('hint').textContent=complete&&!i?'Pip gives you a gold star!':tips[i]
+    clearTimeout(resetTip)
+    resetTip=setTimeout(()=>el('hint').textContent=hints[i],3500)
+    motion.cheer(complete&&!i)
+  }
+  const controls='input,button,select,summary,textarea'
+  const focusIndex=Array.from(el('view').querySelectorAll(controls)).indexOf(document.activeElement)
+  el('view').innerHTML=h
+  if(!changed && focusIndex>=0)el('view').querySelectorAll(controls)[focusIndex]?.focus({preventScroll:true})
+  if(changed) motion.enter()
+  if(count>previousCount)motion.cheer(complete)
+  activePage=tab
+  previousCount=count
 }
+
+function draw(){
+  const idx=dayIndex()
+  const count=activity.habits.filter(k=>done(k)).length
+  paint(screens[tab](idx),count,idx)
+}
+
+function refreshDate(){
+  if(document.hidden || lastDay===today())return
+  lastDay=today()
+  weekOffset=0
+  previousCount=0
+  draw()
+}
+document.addEventListener('visibilitychange',refreshDate)
+window.addEventListener('pageshow',refreshDate)
+setInterval(refreshDate,30000)
+
+function updateSettings(){
+  if(tab==='Profile')draw()
+}
+el('theme').addEventListener('click',updateSettings)
+el('motion').addEventListener('click',updateSettings)
+reduced.addEventListener('change',updateSettings)
+
+document.addEventListener('click',event=>{
+  const button=event.target.closest('button')
+  if(!button)return
+  const {page,day,offset,remove}=button.dataset
+  if(page) go(page)
+  else if(day) editEntry(day)
+  else if(offset) changeWeek(Number(offset))
+  else if(remove!==undefined) removeExpense(Number(remove))
+  else if(button.id==='export') exportData()
+  else if(button.id==='import') el('backupFile').click()
+  else if(button.id==='switchTheme') el('theme').click()
+  else if(button.id==='switchMotion') el('motion').click()
+})
+el('view').addEventListener('toggle',event=>{
+  if(event.target.id==='charts')chartsOpen=event.target.open
+},true)
+el('view').addEventListener('input',({target})=>{
+  if(target.id==='ingredients'){
+    ingredients=target.value
+    el('matches').innerHTML=recipeResults()
+  }
+  if(target.id==='exname')target.setCustomValidity('')
+})
+
+el('view').addEventListener('change',({target})=>{
+  const {profile,habit,exercise:position}=target.dataset
+  const key=today()
+  if(target.id==='backupFile')return importData(target)
+  if(target.id==='excycle'){
+    el('daysField').hidden=target.value==='monthly'
+    el('exdays').disabled=el('daysField').hidden
+    return
+  }
+  if(profile || ['steps','runs'].includes(target.id)){
+    if(!target.reportValidity()){
+      target.value=target.defaultValue
+      return
+    }
+    const value=target.type==='number'?Number(target.value):target.value
+    if(profile){
+      if(commit({...state,profile:{...state.profile,[profile]:value}},profile==='diet')){
+        target.defaultValue=target.value
+        if(profile!=='diet')notify('Profile saved')
+      }
+    }else{
+      const id=target.id
+      if(commit({...state,[id]:{...state[id],[key]:value}},false)){
+        target.defaultValue=target.value
+        if(id==='steps'){
+          el('moveProgress').textContent=stepPercent(value)+'%'
+          el('stepTotal').textContent=fmt(value)
+          el('ring').style.setProperty('--percentage',stepPercent(value)+'%')
+          const bar=document.querySelector('.bars>div:last-child')
+          bar.querySelector('i').style.height=stepPercent(value)+'%'
+          bar.querySelector('small').textContent=fmt(value)
+        }
+        notify('Movement saved')
+      }
+    }
+  }else if(habit){
+    const checked=target.checked
+    if(commit({...state,checks:{...state.checks,[key+'-'+habit]:checked}}) && checked){
+      const row=document.querySelector('.action.habit-'+pages.indexOf(habit))
+      motion.play(row?.querySelector('.badge'),[{transform:'none'},{transform:'translateY(-5px) rotate(-6deg)'},{transform:'none'}],360)
+    }
+  }else if(position!==undefined){
+    const indices=new Set(state.workouts?.[key]||[])
+    if(target.checked)indices.add(Number(position))
+    else indices.delete(Number(position))
+    commit({...state,workouts:{...state.workouts,[key]:[...indices]}})
+  }
+})
+
+el('view').addEventListener('submit',event=>{
+  event.preventDefault()
+  const form=event.target
+  if(form.id==='practice'){
+    const entry={note:form.elements.note.value.trim(),minutes:Number(form.elements.minutes.value)}
+    if(commit({...state,practice:{...state.practice,[today()]:entry}}))notify('Practice saved')
+  }
+  if(form.id==='expense'){
+    const expense={
+      name:el('exname').value.trim(), amount:Number(el('examount').value),
+      cycle:el('excycle').value, days:el('exdays').disabled?1:Number(el('exdays').value)
+    }
+    if(!expense.name){
+      el('exname').setCustomValidity('Enter a description.')
+      el('exname').reportValidity()
+      return
+    }
+    if(commit({...state,expenses:[...state.expenses,expense]}))notify('Expense added')
+  }
+})
 function removeExpense(i){
-  commit({...state,expenses:state.expenses.filter((_,index)=>index!==i)})
+  const item=state.expenses[i]
+  if(commit({...state,expenses:state.expenses.filter((_,index)=>index!==i)})){
+    notify('Expense removed',()=>{
+      const expenses=[...state.expenses]
+      expenses.splice(i,0,item)
+      if(commit({...state,expenses}))notify('Expense restored')
+    })
+  }
 }
 function exportData(){
   const text = store?.backup() ?? JSON.stringify(state,null,2)
@@ -280,11 +349,31 @@ async function importData(input){
   let data
   try { data = plannerData.parse(await file.text()) }
   catch { alert('Could not read a valid Dinflow backup. Your current data is unchanged.'); return }
-  if(confirm('Replace all local goals, history and expenses with this backup?')) commit(data,true,true)
+  if(confirm('Replace all local goals, history and expenses with this backup?') && commit(data,true,true)) notify('Backup restored')
 }
+
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-  navigator.serviceWorker.register('./sw.js').catch(()=>{
-    el('offline').textContent='Offline setup failed. Reopen online to retry.'
-  })
+  const workers=navigator.serviceWorker
+  let refreshing=false
+  workers.addEventListener('controllerchange',()=>{if(refreshing)location.reload()})
+  workers.register('./sw.js').then(registration=>{
+    function showUpdate(){
+      if(!registration.waiting || !workers.controller)return
+      el('update').hidden=false
+      el('refresh').onclick=()=>{
+        refreshing=true
+        if(registration.waiting)registration.waiting.postMessage('activate')
+        else location.reload()
+      }
+    }
+    function watch(){
+      const worker=registration.installing
+      worker?.addEventListener('statechange',()=>{if(worker.state==='installed')showUpdate()})
+    }
+    showUpdate()
+    watch()
+    registration.addEventListener('updatefound',watch)
+    workers.ready.then(()=>el('offline').textContent='Offline ready')
+  }).catch(()=>el('offline').textContent='Reconnect to enable offline use')
 }
-draw()
+route()

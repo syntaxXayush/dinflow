@@ -3,36 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#131327">
+  <meta name="theme-color" content="#f8f8fc">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="preload" href="./pip.webp" as="image">
+  <link rel="preload" href="./sky.webp" as="image">
+  <link rel="preload" href="./jakarta.ttf" as="font" type="font/ttf" crossorigin>
+  <meta name="description" content="Track workouts, steps, meals, coding and monthly expenses in your own browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'">
   <link rel="stylesheet" href="./pip.css">
   <link rel="stylesheet" href="./style.css">
   <title>Dinflow · Build better days</title>
 </head>
 <body>
   <header>
-    <b><img src="./icon.svg" width="36" height="36" alt="">dinflow<span>.</span></b>
-    <span id="mode" role="status">On this device</span>
-    <button id="motion" hidden title="Toggle animations"></button>
+    <div class="top">
+      <button id="brand" data-page="Today" aria-label="Dinflow home"><img src="./icon.svg" width="36" height="36" alt="">dinflow<span>.</span></button>
+      <nav id="tabs" aria-label="Planner"></nav>
+      <button id="theme" class="tool" aria-label="Switch theme"></button>
+      <button id="motion" class="tool" hidden title="Toggle animations"></button>
+    </div>
   </header>
   <main>
+    <noscript>Enable JavaScript to open your planner.</noscript>
+    <div id="update" hidden>New version available <button id="refresh">Update now</button></div>
     <p id="notice" role="alert" hidden></p>
-    <div class="hero">
+    <div class="hero" id="hero">
       <div>
         <small id="date"></small>
-        <h1 id="title"></h1>
+        <h1 tabindex="-1" id="title"></h1>
         <p id="hint" aria-live="polite"></p>
         <div id="meter" role="progressbar" aria-label="Daily goals" aria-valuemin="0" aria-valuemax="4"><div></div></div>
       </div>
       <div id="orbit"><button type="button" id="pip" title="Ask Pip for a tip" aria-label="Ask Pip for a tip"></button></div>
     </div>
-    <nav id="tabs" aria-label="Planner"></nav>
     <div id="view"></div>
   </main>
-  <footer><span id="offline">Your data stays on this device</span> · Back up in Profile</footer>
+  <footer><span id="mode" role="status">On this device</span> <span id="offline"></span>
+    <button data-page="Profile">Back up your data</button>
+  </footer>
+  <div id="toast" hidden><span id="toastText" role="status"></span><button id="undo" hidden>Undo</button></div>
   <dialog id="editor" aria-labelledby="editDate">
     <form id="entry">
       <small>Edit check-ins</small>
@@ -45,7 +56,7 @@
       <p class="caption">Tick Move separately when you've met your goal.</p>
       <p id="editError" role="alert" hidden></p>
       <div class="editActions">
-        <button type="button" onclick="document.getElementById('editor').close()">Cancel</button>
+        <button type="button" id="cancelDay">Cancel</button>
         <button class="primary">Save day</button>
       </div>
     </form>
@@ -54,6 +65,8 @@
   <script src="activity.js"></script>
   <script src="storage.js"></script>
   <script src="motion.js"></script>
+  <script src="planner.js"></script>
+  <script src="screens.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

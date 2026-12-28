@@ -21,11 +21,12 @@ test('the offline cache includes the application, Pip and every launcher icon',a
   }
   assert.ok(deleted.includes('dinflow-v3-weekly'))
   assert.ok(deleted.includes('dinflow-v4-pink-pip'))
+  assert.ok(deleted.includes('dinflow-v5-pip-motion'))
   for(const path of files) assert.ok(fs.existsSync(path||'.'),path)
   const html = fs.readFileSync('index.html','utf8')
   const assets = Array.from(html.matchAll(/(?:src|href)="(?:\.\/)?([^"]+)"/g),m=>m[1])
   const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'))
-  for(const path of [...assets,...manifest.icons.map(i=>i.src),'pip.webp','index.html']){
+  for(const path of [...assets,...manifest.icons.map(i=>i.src),'pip.webp','sky.webp','objects.webp','jakarta.ttf','index.html']){
     let result
     events.fetch({request:{url:'https://example.org/dinflow/'+path,method:'GET'},respondWith:p=>result=p})
     assert.equal(await result,'cached',path)

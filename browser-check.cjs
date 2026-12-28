@@ -5,7 +5,7 @@ const fs = require('node:fs')
 const assert = require('node:assert/strict')
 
 const types = {
-  html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',
+  ttf:'font/ttf',html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',
   webp:'image/webp',png:'image/png',webmanifest:'application/manifest+json'
 }
 const server = http.createServer((req,res)=>{
@@ -27,8 +27,16 @@ async function exercise(browser,width,reducedMotion){
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto(`http://127.0.0.1:${server.address().port}/dinflow/`)
   await page.locator('.action').first().waitFor()
-  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
+  await page.waitForFunction(()=>navigator.serviceWorker.controller!==null)
   await page.locator('#pip image').waitFor()
+  await page.evaluate(()=>document.fonts.ready.then(()=>true))
+  if(width!==320){
+    await page.waitForFunction(()=>!document.getAnimations().some(a=>a.effect.getTiming().iterations!==Infinity))
+    const snap=await page.screenshot({type:'jpeg',quality:86,fullPage:true})
+    console.log('::group::Review '+width)
+    for(const chunk of snap.toString('base64').match(/.{1,4096}/g)) console.log('preview-'+width+' '+chunk)
+    console.log('::endgroup::')
+  }
   const pause = page.locator('#motion')
   if(reducedMotion==='reduce'){
     assert.ok(await pause.isHidden())
