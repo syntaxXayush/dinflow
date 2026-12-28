@@ -191,7 +191,7 @@ async function exercise(browser,width,reducedMotion){
   assert.equal(await page.locator('textarea').inputValue(),'Refactor <code> & test')
   await page.locator('#practice button').click()
   assert.equal(await page.locator('.contributions button').count(),98)
-  assert.match(await page.locator('#session').textContent(),/25 min/)
+  assert.match(await page.locator('#session').textContent(),/25 min · 1 solved · Checked in/)
   await page.locator('[data-contribution]').last().press('ArrowUp')
   assert.equal(await page.locator('[data-contribution]').nth(96).getAttribute('aria-pressed'),'true')
   await page.locator('[data-contribution]').nth(96).press('End')

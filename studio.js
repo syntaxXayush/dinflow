@@ -129,7 +129,7 @@ function calendar(){
 function session(key){
   const item=state.practice?.[key]
   el('session').textContent=fullDate.format(new Date(key+'T12:00:00'))+' · '+(item?.minutes||0)+' min'+
-    (state.solves?.[key]?.length?state.solves[key].length+' solved · ':'')+
+    (state.solves?.[key]?.length?' · '+state.solves[key].length+' solved':'')+
     (done('Dev',key)?' · Checked in':' · No tick')+(item?.note?' — '+item.note:'')
 }
 const segments=['#ad95e7','#719fec','#f2b758','#5acac1','#ef83a7','#fd946c']
