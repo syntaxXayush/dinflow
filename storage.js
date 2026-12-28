@@ -24,6 +24,13 @@ const plannerData = ((activity) => {
       record(e) && typeof e.name==='string' && numeric(e.amount) &&
       ['daily','monthly'].includes(e.cycle) && (e.cycle==='monthly' || (Number.isInteger(e.days) && e.days>=1 && e.days<=31))))
       throw Error('Invalid expenses')
+    if(data.workouts!==undefined && !validLog(data.workouts,items=>
+      Array.isArray(items) && items.every(i=>Number.isInteger(i) && i>=0 && i<5)))
+      throw Error('Invalid workout history')
+    if(data.practice!==undefined && !validLog(data.practice,entry=>
+      record(entry) && typeof entry.note==='string' && entry.note.length<=240 &&
+      Number.isInteger(entry.minutes) && entry.minutes>=0 && entry.minutes<=1440))
+      throw Error('Invalid coding history')
     return data
   }
 

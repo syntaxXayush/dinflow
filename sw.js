@@ -1,15 +1,19 @@
 'use strict'
-const CACHE = 'dinflow-v5-pip-motion'
+const CACHE = 'dinflow-v6-studio'
 const ASSETS = [
   './','./index.html','./style.css','./pip.css','./pip.js','./pip.webp',
   './activity.js','./storage.js','./motion.js','./app.js','./manifest.webmanifest',
+  './objects.webp','./sky.webp','./jakarta.ttf','./planner.js','./screens.js',
   './icon.svg','./icon-192.png','./icon-512.png','./apple-touch-icon.png'
 ]
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)))
 })
+self.addEventListener('message',event=>{
+  if(event.data==='activate')event.waitUntil(self.skipWaiting())
+})
 self.addEventListener('activate',event=>{
-  const retired = ['dinflow-v1','dinflow-v2-pip','dinflow-v3-weekly','dinflow-v4-pink-pip']
+  const retired = ['dinflow-v1','dinflow-v2-pip','dinflow-v3-weekly','dinflow-v4-pink-pip','dinflow-v5-pip-motion']
   event.waitUntil(Promise.all(retired.map(key=>caches.delete(key))).then(()=>self.clients.claim()))
 })
 self.addEventListener('fetch',event=>{

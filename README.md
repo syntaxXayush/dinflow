@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://syntaxxayush.github.io/dinflow/"><b>Open Dinflow ↗</b></a> &nbsp; · &nbsp;
   <a href="#meet-pip"><b>Meet Pip</b></a> &nbsp; · &nbsp;
   <a href="#review-your-week"><b>Weekly review</b></a> &nbsp; · &nbsp;
   <a href="#run-locally"><b>Run locally</b></a> &nbsp; · &nbsp;
@@ -11,6 +12,8 @@
 </p>
 
 **Dinflow is an offline-first daily planner for workouts, movement, meals and coding.** Check off a habit, review your week or plan your monthly budget. Everything runs in your browser, with no account or API key.
+
+On your phone, the bottom bar switches between Today and the four habits. Tap the wallet at the top for Money, or the person icon for Profile. Use **Quick log** to enter steps, a run and several check-ins at once. Tap a card to open its tools, or use the circle to mark it complete.
 
 ## Meet Pip
 
@@ -27,10 +30,10 @@ Tap Pip, the pink mini robot, for a tip about your current screen. Look for a di
 
 | Check-in | Try it today |
 | --- | --- |
-| **Gym** | Follow the six-day Push / Pull / Legs rotation, with recovery on Sunday. |
-| **Move** | Enter steps and running distance, then tick your goal. Set your target in Profile. |
+| **Gym** | Check off individual exercises in the Push / Pull / Legs rotation. Sunday is for recovery. |
+| **Move** | Enter steps and running distance, see the last seven days, and set your daily target in Profile. |
 | **Food** | Choose a vegetarian or non-vegetarian menu. Enter `paneer, onion` to find a matching recipe. |
-| **Dev** | Solve a LeetCode problem or make a GitHub contribution. Both count toward the same daily tick. |
+| **Dev** | Save a daily note and time spent coding. LeetCode, GitHub and personal projects count toward one daily tick. |
 
 ## Review your week
 
@@ -42,13 +45,15 @@ Missed a check-in? Select the day, tick the habits you completed, adjust steps o
 
 ### A budget alongside your habits
 
-Enter your monthly take-home pay in **Profile**. In **Money**, add a ₹20 metro fare and a ₹50 bike ride for 22 workdays. Dinflow totals **₹1,540** in monthly commuting costs and shows what's left alongside a 50/30/20 reference budget.
+Enter your monthly take-home pay in **Profile**. In **Money**, add a ₹20 metro fare and a ₹50 bike ride for 22 workdays. Dinflow totals **₹1,540** in monthly commuting costs and shows what's left alongside a 50/30/20 reference budget. Use **Undo** to restore an expense just removed.
 
 <br clear="right">
 
-## Motion and accessibility
+## Appearance and accessibility
 
-Pip floats above the dashboard, cards appear in sequence, and a burst of confetti marks a completed goal. Use the pause button in the header to turn off motion. Dinflow remembers your choice on this device. With **Reduce Motion** on, the app skips movement automatically. The illustrations in this README also respect your device’s motion preference.
+Choose a light or dark theme in Profile or use the sun and moon button. Dinflow keeps the theme and motion preferences on this device.
+
+Pip floats above the dashboard, cards appear in sequence, and a burst of confetti marks a completed goal. Use the pause button in the header to turn off motion. With **Reduce Motion** on, the app skips movement automatically. The illustrations in this README also respect your device’s motion preference.
 
 ## Run locally
 
@@ -75,11 +80,17 @@ Open [localhost:5173](http://localhost:5173). On Windows you can substitute `py`
 
 Dinflow checks the file before asking to replace your data. If the browser can’t read an existing save, open **Profile → Export backup** to keep a copy of the original. If you see a warning that another tab saved changes, reload the older tab before editing again.
 
+### Updating an installed app
+
+After a release, open Dinflow online. Save unfinished forms and tap **Update now** if offered. Reopen any other tabs before editing. Wait for **Offline ready** before going offline. Switching devices or browsers requires exporting and importing a backup. Theme and animation settings stay on the original device.
+
 ## Inside the app
 
 | File | What it does |
 | --- | --- |
 | [app.js](app.js) | Renders the planner, records check-ins and handles tips and celebrations. |
+| [screens.js](screens.js) | Builds habit cards, weekly review, the four habit tools, Money and Profile. |
+| [planner.js](planner.js) | Matches ingredients, chooses greetings and totals expenses to the paise. |
 | [activity.js](activity.js) | Calculates weekly totals and streaks and applies edits to a single local date. |
 | [pip.js](pip.js) and [pip.css](pip.css) | Compose the same robot, badges and orbit for the planner and README. |
 | [motion.js](motion.js) | Runs spring entrances, check-in effects, transitions and pause controls. |
@@ -100,13 +111,15 @@ node render-art.cjs --check
 
 After editing Pip’s scene, run `node render-art.cjs` to regenerate the six self-contained illustrations. The app loads `pip.webp`. The README uses a PNG copy in `art/pip.png` so SVG renderers can display the robot without external requests.
 
-For the optional browser checks, install Playwright locally. The tests start their own loopback server, use temporary browser contexts and check navigation, motion controls, check-ins and offline reloads at 1280, 390 and 320 pixels.
+For the optional browser checks, install Playwright locally. The tests start their own loopback server, use temporary browser contexts and check navigation, motion controls, check-ins and offline reloads in Chromium at 1280, 390 and 320 pixels and WebKit at 390 pixels. These are simulated viewports. For a release, also test installation, updates and offline use on a physical phone.
 
 ```sh
 npm install --no-save --no-package-lock playwright@1.58.2
-npx playwright install chromium
+npx playwright install chromium webkit
 node browser-check.cjs
 ```
+
+The locally bundled [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) typeface is distributed under the [SIL Open Font License](OFL.txt). The dashboard uses locally cached WebP art and makes no font or illustration requests to third-party services.
 
 <details>
 <summary><b>What is manual in this version?</b></summary>
