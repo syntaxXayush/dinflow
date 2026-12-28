@@ -74,6 +74,11 @@ async function exercise(browser,width,reducedMotion){
   await page.locator('#setup input[name="name"]').fill('Asha')
   await page.locator('#setup button').click()
   assert.match(await page.locator('#title').textContent(),/Asha!/)
+  await page.locator('#guide').click()
+  await page.locator('#inside [data-passport]').click()
+  await page.locator('#questChoice').selectOption({index:1})
+  assert.equal(await page.locator('.medal').count(),5)
+  await page.locator('#closeSheet').click()
   await page.locator('#level').click()
   assert.ok(await page.locator('[data-look="1"]').isDisabled())
   await page.locator('#closeSheet').click()
@@ -95,8 +100,16 @@ async function exercise(browser,width,reducedMotion){
   await page.reload()
   const open = name=>page.getByRole('navigation').getByRole('button',{name,exact:true}).click()
   await open('Gym')
+  if(await page.locator('#length').count()){
+    await page.locator('#length').selectOption('short')
+    assert.equal(await page.locator('[data-demo]').count(),2)
+  }
   await page.locator('[data-demo]').first().click()
   assert.equal(await page.locator('#playRep').isHidden(),reducedMotion==='reduce')
+  if(reducedMotion!=='reduce'){
+    await page.locator('[data-speed="0.5"]').click()
+    assert.equal(await page.locator('[data-speed="0.5"]').getAttribute('aria-pressed'),'true')
+  }
   await page.locator('#scrub').press('End')
   assert.equal(await page.locator('#scrub').inputValue(),'100')
   await page.locator('#closeSheet').click()
@@ -108,6 +121,23 @@ async function exercise(browser,width,reducedMotion){
   await page.locator('#resetTimer').click()
   assert.equal(await page.locator('#clock').textContent(),'1:30')
   await open('Move')
+  await page.locator('#walk').click()
+  if(engine==='chromium'){
+    await page.evaluate(()=>{
+      Object.defineProperty(window,'DeviceMotionEvent',{configurable:true,value:{requestPermission:async()=>'granted'}})
+    })
+    await page.locator('#startWalk').click()
+    await page.evaluate(()=>{
+      for(const z of [9.8,9.8,12.8,12.8]){
+        const event=new Event('devicemotion')
+        Object.defineProperty(event,'accelerationIncludingGravity',{value:{x:0,y:0,z}})
+        window.dispatchEvent(event)
+      }
+    })
+    await page.locator('#startWalk').click()
+    await page.locator('#saveWalk').click()
+    assert.equal(await page.locator('#steps').inputValue(),'1')
+  }else await page.locator('#closeSheet').click()
   await page.locator('#steps').fill('2500')
   await page.locator('#steps').blur()
   assert.equal(await page.locator('#moveProgress').textContent(),'50%')
@@ -119,8 +149,25 @@ async function exercise(browser,width,reducedMotion){
   assert.equal(await page.locator('.recipe').count(),1)
   await page.locator('[data-meal="0"]').selectOption({index:2})
   await open('Dev')
+  if(engine==='chromium' && width===390){
+    await page.evaluate(()=>{
+      const original=window.fetch
+      window.fetch=(url,options)=>String(url).startsWith('https://api.github.com/')?
+        Promise.resolve(Response.json([{type:'PushEvent',actor:{login:'tester'},repo:{name:'tester/solutions'},created_at:new Date().toISOString()}])):original(url,options)
+    })
+    await page.locator('#connectGit').click()
+    await page.locator('#githubForm [name="user"]').fill('tester')
+    await page.locator('#githubForm [name="repo"]').fill('solutions')
+    await page.locator('#githubForm button').click()
+    await page.locator('#eventList [data-day]').waitFor()
+    assert.match(await page.locator('#eventList').textContent(),/1 solution push/)
+    await page.locator('#linkGit').click()
+    await page.locator('#unlinkGit').click()
+  }
   await page.locator('textarea').fill('Refactor <code> & test')
   await page.locator('[name="minutes"]').fill('25')
+  await page.locator('#solveForm input').fill('Two Sum')
+  await page.locator('#solveForm button').click()
   await page.locator('#practice button').click()
   assert.equal(await page.locator('.contributions button').count(),98)
   assert.match(await page.locator('#session').textContent(),/25 min/)
@@ -144,6 +191,9 @@ async function exercise(browser,width,reducedMotion){
   await page.locator('#undo').click()
   assert.equal(await page.locator('.cost').count(),1)
   await open('Profile')
+  await page.locator('#dailyReminder').click()
+  await page.locator('#reminderTime').waitFor()
+  await page.locator('#closeSheet').click()
   await page.locator('[data-profile="name"]').fill('Test user')
   await page.locator('[data-profile="name"]').blur()
   await open('Today')
@@ -172,6 +222,7 @@ async function exercise(browser,width,reducedMotion){
   await open('Food')
   assert.match(await page.locator('[data-meal="0"]').inputValue(),/Moong/)
   await open('Dev')
+  assert.equal(await page.locator('[data-unsolve]').count(),1)
   assert.equal(await page.locator('textarea').inputValue(),'Refactor <code> & test')
   assert.match(await page.locator('.entry').textContent(),/25 min/)
   await open('Money')
@@ -179,6 +230,65 @@ async function exercise(browser,width,reducedMotion){
   assert.deepEqual(errors,[])
   await context.close()
   console.log('Passed at',width,reducedMotion,engine)
+}
+
+async function hostedChecks(browser,port){
+  const {createHost}=require('./server.cjs')
+  const origin='http://127.0.0.1:'+port
+  const config={ORIGIN:origin,GITHUB_CLIENT_ID:'client',GITHUB_CLIENT_SECRET:'secret',GITHUB_USER_IDS:'1',
+    DB_PATH:':memory:',OPENAI_API_KEY:'mock'}
+  const host=createHost(config,async url=>{
+    const fixtures={
+      'https://github.com/login/oauth/access_token':{access_token:'mock'},
+      'https://api.github.com/user':{id:1,login:'tester'},
+      'https://api.openai.com/v1/responses':{output:[{content:[{type:'output_text',text:'Choose one small task.'}]}]}
+    }
+    return {ok:!!fixtures[url],json:async()=>fixtures[url]}
+  })
+  await new Promise(resolve=>host.listen(port,'127.0.0.1',resolve))
+  const context=await browser.newContext({viewport:{width:390,height:850},reducedMotion:'reduce'})
+  try{
+    const page=await context.newPage()
+    page.setDefaultTimeout(9000)
+    page.on('dialog',d=>d.accept())
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    await page.goto(origin+'/#profile')
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+    await page.locator('#account a').waitFor()
+    // Use the browser cookie jar and a mock provider. No GitHub login leaves loopback.
+    const entry=await context.request.get(origin+'/api/login',{maxRedirects:0})
+    const state=new URL(entry.headers().location).searchParams.get('state')
+    await page.goto(origin+'/api/callback?state='+state+'&code=example')
+    await page.locator('#sync').waitFor()
+    const name=page.locator('[data-profile="name"]')
+    await name.fill('One')
+    await name.blur()
+    await page.locator('#sync').click()
+    await page.locator('#upload').click()
+    await page.locator('[data-version]').waitFor()
+    await page.locator('#closeSheet').click()
+    await name.fill('Two')
+    await name.blur()
+    await page.locator('#sync').click()
+    await page.locator('[data-version]').click()
+    await page.locator('#sheet').waitFor({state:'hidden'})
+    assert.equal(await name.inputValue(),'One')
+    await page.locator('#brand').click()
+    await page.locator('#guide').click()
+    await page.locator('#askAI').click()
+    await page.getByText('Choose one small task.').waitFor()
+    await page.locator('#closeSheet').click()
+    await page.locator('nav [data-page="Profile"]').click()
+    await page.locator('#logout').click()
+    await page.locator('#account a').waitFor()
+    assert.deepEqual(errors,[])
+    console.log('Passed hosted sign-in, version restore, AI and logout with mock providers')
+  }finally{
+    await context.close()
+    host.close()
+    host.closeAllConnections()
+  }
 }
 
 async function main(){
@@ -193,7 +303,9 @@ async function main(){
     ])
     const failures=runs.filter(run=>run.status==='rejected')
     if(failures.length) throw new AggregateError(failures.map(run=>run.reason),'Browser checks failed')
+    const port=server.address().port
     await exercise(safari,390,'no-preference')
+    await hostedChecks(browser,port)
   }finally{
     if(server.listening)server.close()
     await safari?.close()

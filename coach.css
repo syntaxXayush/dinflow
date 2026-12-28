@@ -1,0 +1,61 @@
+/* Daily guide and reward collection */
+body{background:radial-gradient(ellipse at 82% 0,color-mix(in srgb,var(--wash) 58%,transparent),transparent 48%),var(--bg);min-height:100vh}
+.hero{box-shadow:0 8px 32px #683d900a,inset 0 0 0 1px #fff2}
+#heroActions #guide{background:#38275e;color:white;border-color:transparent}
+#heroActions #guide:after{content:'↗';font-size:1.12em}
+.eyes{stroke:#53245d;stroke-linecap:round;stroke-width:3.6;fill:none;filter:drop-shadow(0 1px 1px #fff)}
+#reaction{position:absolute;z-index:2;top:8%;right:68%;background:#fff;color:#742b8e;box-shadow:0 5px 15px #5c297524;font-weight:800;padding:9px 13px;border-radius:18px 18px 3px 18px;white-space:nowrap;pointer-events:none}
+.passport,.ribbon{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 22px;border-radius:22px;background:linear-gradient(115deg,#322751,#4a3977 60%,#6850a2);color:#fff}
+.passport{position:relative;text-align:left;width:100%;margin-top:16px;box-shadow:0 8px 22px #3327590d;overflow:hidden}
+.passport:before{content:'';position:absolute;pointer-events:none;width:220px;aspect-ratio:1;right:-70px;top:43%;border:1px solid #fff2;border-radius:50%;box-shadow:0 0 0 21px #ffffff07,0 0 0 42px #ffffff07}
+.passText{flex:1}
+.passport strong{display:block;font-size:18px;line-height:1.35;letter-spacing:-.035em}
+.passport small,.ribbon small{color:#f0e8ff;font-size:12px;font-weight:570}
+.xp{display:grid;justify-items:end;gap:11px;color:#ffe09f;flex:none}
+.xp svg{color:white}
+.questMeter{height:6px;overflow:hidden;border-radius:20px;background:var(--soft);margin:10px 0 6px}
+.questMeter span{display:block;height:100%;background:linear-gradient(90deg,#ff85c5,#ffda83);border-radius:20px;transform-origin:left;animation:charge .6s ease-out}
+.passport .questMeter{background:#ffffff30}
+@keyframes charge{from{transform:scaleX(0)}}
+.award{display:grid;place-items:center;flex:none;width:46px;aspect-ratio:1;border-radius:50%;background:linear-gradient(150deg,#ffe8af,#f7a53c);box-shadow:inset 0 0 0 2px #fff9,inset 0 -4px 6px #613f7828,0 3px 6px #3924611f;transform:rotate(-9deg)}
+.award svg{width:60%;stroke:#663d57;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:#fff4}
+.award1{background:linear-gradient(145deg,#ffe1e7,#fa83b3)}
+.award2{background:linear-gradient(145deg,#cbf8ff,#6cc7fa)}
+.award3{background:linear-gradient(145deg,#eee3ff,#ae8afa)}
+.award4{background:linear-gradient(145deg,#fff0a5,#ff9676)}
+.stamp .award{width:63px;box-shadow:inset 0 0 0 3px #fff6,inset 0 -5px 6px #613f7828,0 0 0 7px #ffffff0e;transition:transform .3s}
+.passport:hover .award{transform:rotate(8deg) scale(1.06)}
+.medal .award:not(.won){filter:grayscale(1);opacity:.58}
+.medal>div{flex:1}
+#inside .row.medal{cursor:default}
+#inside h3{margin-top:20px}
+#inside .buttons,#inside .primary{margin:14px 0}
+#inside .buttons{flex-wrap:wrap}
+#inside .buttons .primary{margin:0}
+.ribbon{padding:12px 19px;min-height:110px;letter-spacing:-.02em;line-height:1.35}
+.ribbon .pose{flex:none;width:90px}
+.ribbon strong{display:block;font-size:30px}
+.ribbon b{display:block;margin:5px 0;font-size:17px}
+#sheet .passport{padding:15px;gap:10px}
+#sheet .stamp .award{width:42px}
+#sheet .passport strong{font-size:16px}
+#aiPanel,#account,#eventList{margin-top:12px}
+#account a{width:fit-content}
+#eventList button{overflow-wrap:anywhere}
+#eventList .row span{font-size:12px;color:var(--dim)}
+#sheet .row[data-version]{cursor:pointer}
+.sessionControl .field{margin-bottom:6px}
+#view .sessionControl small{font-size:12px}
+#walk{margin-top:15px}
+@media(max-width:560px){
+  #reaction{top:1%;right:53%;font-size:12px;padding:6px 10px}
+  .passport{padding:16px;gap:13px}
+  .stamp .award{width:44px}
+  .passport small,.xp{font-size:11px}
+  .passport strong{font-size:16px}
+}
+@media(max-width:360px){
+  #sheet .stamp,.passport .xp svg{display:none}
+  .passport{gap:10px;padding:14px}
+  .stamp .award{width:38px}
+}

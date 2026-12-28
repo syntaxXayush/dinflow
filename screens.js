@@ -12,7 +12,7 @@ function checkRow(k){
 function overview(idx){
   const steps=state.steps[today()]||0
   const items=[
-    [idx===6?'Recovery':plan[idx].split(' · ')[0]+' day',idx===6?'Mobility & rest':exercise[plan[idx].split(' · ')[0]].length+' exercises'],
+    [idx===6?'Recovery':plan[idx].split(' · ')[0]+' day',idx===6?'Mobility & rest':sessionItems(idx).length+' exercises'],
     ['Walk or run',fmt(steps)+' / '+fmt(state.profile.stepsGoal)+' steps'],
     ['Meals',mealFor(idx).n],
     ['Code practice',state.practice?.[today()]?.minutes ? state.practice[today()].minutes+' min logged':'LeetCode or GitHub']
@@ -37,6 +37,7 @@ function overview(idx){
         <button class="quick" data-day="${today()}">${icon(13)} Quick log</button>
       </div>
       <div class="habits">${cards}</div>
+      ${passport()}
     </section>
     <section class="card review">
       <div id="week">${weekView()}</div>
@@ -87,10 +88,11 @@ function rotation(list,idx){
 }
 function gymScreen(idx){
   const type=plan[idx].split(' · ')[0]
-  const items=liftsFor(idx)
-  const checked=state.workouts?.[today()]||[]
+  const items=sessionItems(idx)
+  const checked=(state.workouts?.[today()]||[]).filter(i=>i<items.length)
   return `<div class="split"><section class="card">
     <div class="heading"><h2>${idx===6?'Recovery':type+' session'}</h2><span class="tag">${checked.length} / ${items.length}</span></div>
+    ${idx===6?'':sessionControl(items)}
     ${restPanel()}
     <p class="caption">Check off each exercise as you go. Mark Gym complete when you’re finished.</p>
     ${items.map((item,i)=>{
@@ -117,7 +119,8 @@ function moveScreen(){
       <label class="field">Steps today<input id="steps" inputmode="numeric" min="0" type="number" max="10000000" value="${steps}" required></label>
       <label class="field">Run (km)<input id="runs" min="0" max="1000000" step="any" inputmode="decimal" type="number" value="${state.runs[today()]||0}" required></label>
     </div>
-    <p class="caption">Enter totals manually. Mark Move when you meet your goal.</p>
+    <p class="caption">Enter totals or count a walk. Mark Move when you meet your goal.</p>
+    <button class="secondary" id="walk">Count a walk ${icon(2)}</button>
   </section>
   <aside>${historyPanel('Move')}
     <section class="card" id="trend">${trend()}</section>
@@ -159,7 +162,7 @@ function devScreen(){
     <p class="caption">Mark Dev after coding, solving a problem or making a GitHub contribution.</p>
     ${checkRow('Dev')}
   </section>
-  <aside>${calendar()}
+  <aside>${calendar()}${developerTools()}
     <section class="card"><h2>Recent practice</h2>
     ${recent.map(([date,item])=>`<div class="entry"><small>${shortDate.format(new Date(date+'T12:00:00'))} · ${item.minutes} min</small>${safe(item.note)}</div>`).join('')||'<p class="caption">Your seven most recent sessions will appear here.</p>'}
     </section>
@@ -222,8 +225,11 @@ function profileScreen(){
         <button class="row setting" id="switchTheme">Theme <b>${document.documentElement.dataset.theme==='dark'?'Dark':'Light'} ${icon(7)}</b></button>
         <button class="row setting" id="switchMotion" ${reduced.matches?'disabled':''}>Animations <b>${reduced.matches?'Reduced by system':document.documentElement.classList.contains('still')?'Paused':'On'} ${icon(7)}</b></button>
       </section>
+      <section class="card"><h2>Reminders & sync</h2>
+        <button class="row setting" id="dailyReminder">Daily reminder ${icon(7)}</button>
+        <div id="account"></div></section>
       <section class="card"><h2>Backups</h2>
-        <p>Records stay in this browser. Export a backup before switching devices or clearing site data.</p>
+        <p>Records save locally by default. Export a backup before switching devices or clearing site data.</p>
         <div class="buttons"><button class="primary" id="export">Export backup</button>
           <button class="secondary" id="import">Import backup</button></div>
         <input type="file" id="backupFile" accept=".json,application/json" hidden>

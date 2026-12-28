@@ -1,7 +1,8 @@
 'use strict'
-const CACHE = 'dinflow-v7-journey'
+const CACHE = 'dinflow-v8-coach'
 const ASSETS = [
   './','./index.html','./style.css','./pip.css','./pip.js','./pip.webp',
+  './coach.js','./coach.css','./daily.js','./connect.js','./account.js',
   './activity.js','./storage.js','./motion.js','./app.js','./manifest.webmanifest',
   './journey.js','./studio.js','./training.js','./studio.css','./poses.webp','./dishes.webp',
   './objects.webp','./sky.webp','./jakarta.ttf','./planner.js','./screens.js',
@@ -14,10 +15,18 @@ self.addEventListener('message',event=>{
   if(event.data==='activate')event.waitUntil(self.skipWaiting())
 })
 self.addEventListener('activate',event=>{
-  const retired = ['dinflow-v1','dinflow-v2-pip','dinflow-v3-weekly','dinflow-v4-pink-pip','dinflow-v5-pip-motion','dinflow-v6-studio']
+  const retired = ['dinflow-v1','dinflow-v2-pip','dinflow-v3-weekly','dinflow-v4-pink-pip','dinflow-v5-pip-motion','dinflow-v6-studio','dinflow-v7-journey']
   event.waitUntil(Promise.all(retired.map(key=>caches.delete(key))).then(()=>self.clients.claim()))
 })
+self.addEventListener('notificationclick',event=>{
+  event.notification.close()
+  event.waitUntil(self.clients.matchAll({type:'window'}).then(list=>{
+    const open=list.find(c=>c.url.startsWith(self.registration.scope))
+    return open?open.focus():self.clients.openWindow(self.registration.scope)
+  }))
+})
 self.addEventListener('fetch',event=>{
+  if(new URL(event.request.url).pathname.startsWith('/api/'))return
   if(event.request.method!=='GET' || !event.request.url.startsWith(self.registration.scope)) return
   event.respondWith(caches.open(CACHE)
     .then(cache=>cache.match(event.request,{ignoreSearch:true}))

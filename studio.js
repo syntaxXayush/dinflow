@@ -18,6 +18,8 @@ function scene(i,count,complete){
   el('hero').classList.toggle('night',g.night && !!state.profile.night)
   el('heroActions').hidden=!!i
   el('start').hidden=!!(state.profile.ready || state.profile.name.trim() || g.total)
+  el('guide').hidden=!el('start').hidden
+  el('reaction').hidden=true
   el('level').innerHTML=`<span aria-hidden="true">✦</span> Pip · Lv ${g.level}`
   el('level').setAttribute('aria-label','Customize Pip, level '+g.level)
   el('meter').hidden=!!i

@@ -11,9 +11,9 @@
   <a href="#inside-the-app"><b>Inside the app</b></a>
 </p>
 
-## Dinflow 2.0
+## Dinflow 3.0
 
-**Dinflow is an offline-first daily planner for workouts, movement, meals and coding.** Check off a habit, review your week or plan your monthly budget. Everything runs in your browser, with no account or API key.
+**Dinflow is an offline-first daily planner for workouts, movement, meals and coding.** Check off a habit, review your week or plan your monthly budget. The GitHub Pages version works without an account or API key. An [optional server](HOSTING.md) adds GitHub sign-in, manual backup sync and AI suggestions.
 
 On your phone, the bottom bar switches between Today and the four habits. Tap the wallet at the top for Money, or the person icon for Profile. Use **Quick log** to enter steps, a run and several check-ins at once. Tap a card to open its tools, or use the circle to mark it complete.
 
@@ -23,6 +23,12 @@ Choose **Set up my day** to tell Pip your name, fitness goal, step target, diet 
   <img src="art/desktop.webp" width="72%" alt="Desktop dashboard showing the four habit cards and weekly review side by side">
   <img src="art/mobile.webp" width="24%" alt="Phone dashboard with a bottom navigation bar and the four check-ins">
 </p>
+
+## My guide
+
+After setup or your first check-in, open **My guide** on Today. Pip suggests one next action based on your preferences, time of day and logs. Finish a workout or reach your step target and the suggestion updates. Local recommendations also work offline.
+
+Tap **Weekly challenge** to choose three active days, all four habits or twelve check-ins. Each check-in earns 10 XP. Badges reflect your history, including corrections. The challenge runs Monday through Sunday. Weekly review shows a rolling seven days.
 
 ## Meet Pip
 
@@ -39,10 +45,21 @@ Tap Pip for a tip. Open **Pip · Lv** on Today to pick a look. Each habit unlock
 
 | Check-in | Try it today |
 | --- | --- |
-| **Gym** | Tap play beside an exercise. Drag through the movement, log exercises and start a 30–120 second rest timer. See your last seven logged sessions. |
-| **Move** | Track daily steps and run distance. Switch the seven-day graph between steps and kilometres. Tap a bar to edit a day. |
+| **Gym** | Choose a quick, goal-based or full session. Scrub through exercises, switch to half speed and use a rest timer. |
+| **Move** | Enter steps or estimate them with **Count a walk** on a supported phone. Switch the seven-day graph between steps and kilometres. Tap a bar to edit a day. |
 | **Food** | Search by ingredient or choose a dish for each weekday. Vegetarian and non-vegetarian plans are saved independently. |
-| **Dev** | Log a daily note and time spent coding. Select a square on the 14-week calendar to see minutes and notes. Tick Dev to count the day toward your streak. |
+| **Dev** | Log solves, practice time and notes. Connect public GitHub events. Tick Dev separately to count the day toward your streak. |
+
+### Phone tools
+
+- **Move → Count a walk** asks for motion access when you press Start. Keep the app visible. Pause and review the estimate before adding it to your daily total. Closing the sheet discards the unsaved walk. Raw motion samples stay on your phone.
+- **Profile → Daily reminder** offers an in-app or browser reminder while the app is running. To receive reminders with the app closed, download the daily calendar event and import it once. Your calendar controls those alerts.
+
+### Coding activity
+
+In **Dev → GitHub activity**, enter a username to load up to 100 [recent public events](https://docs.github.com/en/rest/activity/events) from GitHub. The feed includes pushes, pull requests and reviews. It can lag and does not represent the full contribution graph. The browser contacts GitHub only when you connect this feature. Disconnect in Settings.
+
+If you already save LeetCode solutions to a public repository under that username, enter the repository name to highlight its pushes. Record exact problems separately in **LeetCode**. A push may include more than one solution.
 
 ## Review your week
 
@@ -87,7 +104,7 @@ Open [Dinflow](https://syntaxxayush.github.io/dinflow/) in Chrome, open the menu
 3. Choose **Share → Add to Home Screen**, enable **Open as Web App** if shown, then tap **Add**.
 4. Launch from the icon while online once so the app can cache its files.
 
-**Your data stays in this browser.** Use **Profile → Export backup** before changing browsers, moving devices or clearing site data. Only import your own trusted backup. It includes personal and financial information in plain text.
+**Your planner saves in this browser by default.** Use **Profile → Export backup** before changing browsers, moving devices or clearing site data. Only import your own trusted backup. It includes personal and financial information in plain text.
 
 ### Before restoring a backup
 
@@ -95,7 +112,7 @@ Dinflow checks the file before asking to replace your data. If the browser can�
 
 ### Updating an installed app
 
-After a release, open Dinflow online. Save unfinished forms and tap **Update now** if offered. Reopen any other tabs before editing. Wait for **Offline ready** before going offline. Switching devices or browsers requires exporting and importing a backup. Theme and animation settings stay on the original device.
+After a release, open Dinflow online. Save unfinished forms and tap **Update now** if offered. Reopen any other tabs before editing. Wait for **Offline ready** before going offline. On Pages, move data between devices by exporting and importing a backup. Theme, animation, reminder and public GitHub settings stay on the original device.
 
 ## Inside the app
 
@@ -104,6 +121,9 @@ After a release, open Dinflow online. Save unfinished forms and tap **Update now
 | [app.js](app.js) | Renders the planner, records check-ins and handles tips and celebrations. |
 | [screens.js](screens.js) | Builds habit cards, weekly review, the four habit tools, Money and Profile. |
 | [studio.js](studio.js) and [studio.css](studio.css) | Render the wardrobe, setup sheet, calendar, meal planner and interactive charts. |
+| [coach.js](coach.js) and [daily.js](daily.js) | Choose the next habit, calculate rewards and adjust workout length. |
+| [connect.js](connect.js) | Handles phone motion, reminders, coding logs and public events. |
+| [server.cjs](server.cjs) and [account.js](account.js) | Provide the [optional private host](HOSTING.md) and manual sync controls. |
 | [journey.js](journey.js) | Calculates levels, menu selections, spending categories and remaining rest time. |
 | [training.js](training.js) | Drives the exercise diagrams, session history and rest timer. |
 | [planner.js](planner.js) | Matches ingredients, chooses greetings and totals expenses to the paise. |
@@ -118,7 +138,7 @@ The app uses CSS and the Web Animations API with timing inspired by [Motion’s 
 
 ### Development checks
 
-Run these commands from the repository root with Node.js 22.
+Run these commands from the repository root with Node.js 22.13 or later.
 
 ```sh
 node --test
@@ -140,6 +160,6 @@ The locally bundled [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaS
 <details>
 <summary><b>What is manual in this version?</b></summary>
 
-Steps, gym sessions and developer check-ins are self-reported. There is no Apple Health, LeetCode or GitHub account sync. The kitchen helper matches ingredients to local recipes. Protein estimates are illustrative. The budget is a planning aid. Dish photos are AI-generated illustrations. Exercise diagrams are simplified movement references. The timer runs in the current browser session and checks the deadline when the tab resumes. It does not send background alarms.
+Step counting is an estimate while the device is active. There is no Apple Health or direct LeetCode account sync. Gym and Dev check-ins are manual. The kitchen helper matches ingredients to local recipes. Protein estimates are illustrative. The budget is a planning aid. Dish photos are AI-generated illustrations. Exercise diagrams are simplified movement references. The timer runs in the current browser session and checks the deadline when the tab resumes. It does not send background alarms.
 
 </details>
