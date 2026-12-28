@@ -12,8 +12,8 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 Jakarta,system-ui,sans-serif;letter-spacing:-.02em}
-button,input,select,textarea{font:inherit;color:inherit;min-width:0;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 Jakarta,system-ui,sans-serif;letter-spacing:-.01em;word-spacing:.035em}
+button,input,select,textarea{font:inherit;word-spacing:inherit;color:inherit;min-width:0;touch-action:manipulation}
 button,summary,label:has([type=checkbox]){cursor:pointer}
 button,summary{border:0;background:none;padding:0;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;letter-spacing:-.02em}
 button{transition:transform .18s,background .18s,color .2s}
@@ -23,7 +23,7 @@ button svg,summary svg{flex-shrink:0}
 :focus-visible{outline:3px solid #8657ed;outline-offset:3px}
 h1,h2,h3,b,strong,p{margin:0}
 h1,h2,h3,strong,b{font-weight:780}
-h2{font-size:clamp(21px,2vw,25px);line-height:1.26;letter-spacing:-.052em}
+h2{font-size:clamp(21px,2vw,25px);line-height:1.26;letter-spacing:-.04em}
 h3{font-size:18px;letter-spacing:-.04em}
 p{margin-top:12px}
 small,.caption,footer{font-size:13px;color:var(--dim);line-height:1.55}
@@ -61,7 +61,7 @@ header{padding:calc(16px + env(safe-area-inset-top)) 0 18px}
 .hero>div:first-child{width:65%;padding:24px 0;z-index:1}
 #date{font-size:13px;letter-spacing:.01em;font-weight:700;gap:7px;color:#524568}
 #date svg{width:16px;height:16px}
-h1{font-size:clamp(36px,4.3vw,57px);line-height:1.09;letter-spacing:-.065em;font-weight:800;margin:14px 0 12px;overflow-wrap:anywhere;text-wrap:balance}
+h1{font-size:clamp(36px,4.3vw,57px);line-height:1.09;letter-spacing:-.05em;font-weight:800;margin:14px 0 12px;overflow-wrap:anywhere;text-wrap:balance}
 #hint{font-size:16px;margin:0;color:#4b3d60;font-weight:600;letter-spacing:-.02em}
 #meter{margin-top:15px;width:min(294px,95%);height:9px;border-radius:8px;overflow:hidden;background:#fff9;mask:repeating-linear-gradient(90deg,#000 0 calc(25% - 4px),transparent calc(25% - 4px) 25%)}
 #meter div{height:100%;transform-origin:left;background:#7250c5;transition:transform .5s cubic-bezier(.16,.8,.3,1)}
@@ -94,13 +94,13 @@ body:not([data-page="Today"]) h1{font-size:clamp(33px,4vw,45px);margin:8px 0}
 .action{
   position:relative;padding:0;overflow:hidden;isolation:isolate;border:none;
   background:linear-gradient(130deg,var(--pastel) 36%,color-mix(in srgb,var(--tint) 45%,white));
-  color:#282139;min-height:183px;transition:box-shadow .25s,transform .25s
+  color:#282139;min-height:203px;transition:box-shadow .25s,transform .25s
 }
 .openHabit{display:flex;flex-direction:column;align-items:start;text-align:left;justify-content:start;padding:19px 20px 17px;min-height:100%;width:100%;height:100%;gap:0}
 .openHabit:focus-visible{outline-offset:-4px;border-radius:var(--radius)}
 .kicker{font-size:12px;font-weight:800;color:var(--tone);gap:6px}
 .kicker svg{width:17px;height:17px}
-.action strong{display:block;max-width:68%;font-size:clamp(18px,1.8vw,23px);font-weight:800;letter-spacing:-.055em;line-height:1.16;margin:22px 0 4px}
+.action strong{display:block;max-width:74%;font-size:clamp(18px,1.75vw,23px);font-weight:800;letter-spacing:-.038em;line-height:1.16;margin:22px 0 4px}
 .action small{font-size:12px;font-weight:580;color:#554e63;max-width:67%;margin-bottom:16px}
 .subline{font-size:12px;gap:3px;margin-top:auto;color:var(--tone)}
 .subline svg{width:14px;height:14px}
@@ -112,8 +112,8 @@ body:not([data-page="Today"]) h1{font-size:clamp(33px,4vw,45px);margin:8px 0}
 .badge{position:absolute;right:1%;width:35%;aspect-ratio:1;bottom:8%;filter:drop-shadow(0 9px 6px #56375520);transition:transform .38s cubic-bezier(.21,.85,.4,1.4)}
 .action .check{position:absolute;top:7px;right:8px;min-height:46px;width:46px;height:46px;justify-content:center;border:none;padding:0;margin:0}
 .action .check span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.action .check input{background:#ffffffa8;border-color:#ffffffde;box-shadow:0 2px 5px #28163d12;width:29px;height:29px}
-.action.finished input{background:#282139;border-color:#282139}
+.action .check input{background:#ffffffbd;border-color:color-mix(in srgb,var(--tone) 71%,white);box-shadow:0 2px 5px #28163d12;width:29px;height:29px}
+.action.finished .check input{background:#282139;border-color:#282139}
 .action.finished strong{text-decoration:line-through;text-decoration-thickness:1.5px}
 .action.finished .badge{opacity:.76}
 @media(hover:hover){
@@ -191,7 +191,15 @@ input:checked:after{content:'';width:10px;height:6px;transform:translateY(-1px) 
 .cost .tool{flex-shrink:0}
 .buttons,.editActions{margin-top:18px;flex-wrap:wrap}
 .setting{width:100%;text-align:left}
-.negative,#editError{color:#c73c46}
+.negative,#editError{color:#b12c3c}
+[data-theme=dark] :is(.negative,#editError){color:#ff9ba8}
+dialog .row{cursor:pointer}
+.action.finished .subline{font-weight:800}
+#pip .satellite circle:first-child{opacity:.24}
+@media(max-height:520px){
+  .dock .link{padding:5px 0}
+  dialog{max-height:92vh}
+}
 dialog{width:min(420px,94vw);max-height:90dvh;color:var(--ink)}
 dialog::backdrop{background:#18142f69;backdrop-filter:blur(6px)}
 body:has(dialog[open]){overflow:hidden}
@@ -222,9 +230,10 @@ footer button{font-size:13px;color:var(--brand);min-height:40px}
   .dock .link{flex-direction:column;font-size:11px;gap:3px;padding:8px 0;flex:1}
   .dock .link svg{width:21px;height:21px}
   .link5{margin:0}
-  .link5,.link6,.tool{width:39px;height:39px;border-radius:100%;padding:0}
+  .link5,.link6,.tool{width:40px;height:40px;border-radius:100%;padding:0}
   .link5{border:1px solid var(--line);background:var(--paper)}
   .link5 span{display:none}
+  html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
   .hero{padding:4px 4%;min-height:196px}
   #orbit{width:210px;margin:0}
@@ -237,7 +246,7 @@ footer button{font-size:13px;color:var(--brand);min-height:40px}
 @media(max-width:560px){
   :root{--page:calc(100% - 30px);--radius:22px}
   .hero,body:not([data-page="Today"]) .hero{padding:6px 0 6px 5.5%;border-radius:25px;min-height:180px;background-size:100% 100%}
-  .hero>div:first-child{width:57%;padding:13px 0}
+  .hero>div:first-child{width:55%;padding:13px 0}
   #orbit,body:not([data-page="Today"]) #orbit{position:absolute;right:-3.5%;width:50%}
   #date{font-size:11px;gap:5px}
   #date svg{width:14px;height:14px}
@@ -270,7 +279,8 @@ footer button{font-size:13px;color:var(--brand);min-height:40px}
 }
 @media(max-width:360px){
   :root{--page:calc(100% - 22px)}
-  .top{gap:4px}
+  .top{gap:3px}
+  .link5,.link6,.tool{width:38px;height:38px}
   #brand{font-size:22px}
   #brand img{width:26px;height:26px;margin-right:5px}
   .openHabit{padding-left:11px;padding-right:9px}

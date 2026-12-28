@@ -17,6 +17,7 @@ function overview(idx){
     ['Meals',state.profile.diet],
     ['Code practice',state.practice?.[today()]?.minutes ? state.practice[today()].minutes+' min logged':'LeetCode or GitHub']
   ]
+  const actions=['Workout','Log steps','Recipes','Log code']
   const cards=activity.habits.map((habit,i)=>{
     const streak=streakFor(habit)
     return `<article class="action card habit-${i+1} ${done(habit)?'finished':''}">
@@ -25,7 +26,7 @@ function overview(idx){
         ${sprite(i+1)}
         <strong>${items[i][0]}</strong>
         <small>${items[i][1]}</small>
-        <span class="subline">${streak?streak+' day'+(streak===1?'':'s')+' in a row':'View details'} ${icon(7)}</span>
+        <span class="subline">${streak?streak+' day'+(streak===1?'':'s')+' in a row':actions[i]} ${icon(7)}</span>
       </button>
       ${checkRow(habit)}
     </article>`
@@ -111,8 +112,8 @@ function moveScreen(){
       <button data-page="Profile" class="textButton">Change goal ${icon(7)}</button></div>
     </div>
     <div class="movement">
-      <label class="field">Steps today<input id="steps" inputmode="numeric" min="0" type="number" value="${steps}" required></label>
-      <label class="field">Run (km)<input id="runs" min="0" step="any" inputmode="decimal" type="number" value="${state.runs[today()]||0}" required></label>
+      <label class="field">Steps today<input id="steps" inputmode="numeric" min="0" type="number" max="10000000" value="${steps}" required></label>
+      <label class="field">Run (km)<input id="runs" min="0" max="1000000" step="any" inputmode="decimal" type="number" value="${state.runs[today()]||0}" required></label>
     </div>
     <p class="caption">Enter totals manually. Mark Move when you meet your goal.</p>
   </section>
@@ -201,7 +202,7 @@ function moneyScreen(){
 
 function profileScreen(){
   const field=(key,label,attrs)=>`<label class="field">${label}<input data-profile="${key}" ${attrs} value="${safe(state.profile[key])}"></label>`
-  const number='type="number" min="0" inputmode="decimal" step="any" required'
+  const number='type="number" min="0" max="100000000000" inputmode="decimal" step="any" required'
   return `<div class="split">
     <section class="card"><h2>About you</h2>
       ${field('name','Name','autocomplete="given-name" maxlength="45"')}

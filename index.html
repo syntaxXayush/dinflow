@@ -50,8 +50,8 @@
       <h2 id="editDate"></h2>
       <div id="dayChecks"></div>
       <div class="movement">
-        <label class="field">Steps<input name="steps" type="number" inputmode="numeric" min="0" required></label>
-        <label class="field">Run (km)<input name="km" type="number" inputmode="decimal" min="0" step="any" required></label>
+        <label class="field">Steps<input name="steps" max="10000000" type="number" inputmode="numeric" min="0" required></label>
+        <label class="field">Run (km)<input name="km" max="1000000" type="number" inputmode="decimal" min="0" step="any" required></label>
       </div>
       <p class="caption">Tick Move separately when you've met your goal.</p>
       <p id="editError" role="alert" hidden></p>
