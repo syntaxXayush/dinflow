@@ -184,7 +184,7 @@ function paint(h,count,idx){
   const greeting=planner.greeting(new Date().getHours())+(name?', '+name:'')+'!'
   el('title').textContent=labels[i]||greeting
   el('date').innerHTML=icon(12)+new Date().toLocaleDateString('en-IN',{weekday:'long',month:'short',day:'numeric'})
-  const hints=[complete?'All four done. Nice work!':count===0?'Four goals for today':count===3?'One more to go!':count===2?'Halfway there!':'First win of the day!',plan[idx],fmt(state.profile.stepsGoal)+' steps a day',state.profile.diet+' recipes','LeetCode, GitHub or your own project',money(state.profile.income)+' take-home pay','Goals, appearance and backups']
+  const hints=[complete?'All four done. Nice work!':!el('guide').hidden?'Up next · '+suggestion().habit:'Four goals for today',plan[idx],fmt(state.profile.stepsGoal)+' steps a day',state.profile.diet+' recipes','LeetCode, GitHub or your own project',money(state.profile.income)+' take-home pay','Goals, appearance and backups']
   clearTimeout(resetTip)
   el('hint').textContent=hints[i]
   el('pip').onclick=()=>{
@@ -193,6 +193,7 @@ function paint(h,count,idx){
     clearTimeout(resetTip)
     resetTip=setTimeout(()=>el('hint').textContent=hints[i],3500)
     motion.cheer(complete&&!i)
+    reactPip(0)
   }
   const controls='input,button,select,summary,textarea'
   const focusId=document.activeElement?.id
@@ -200,12 +201,17 @@ function paint(h,count,idx){
   el('view').innerHTML=h
   if(tab==='Dev')session(today())
   if(tab==='Gym')tickTimer()
+  if(tab==='Dev')refreshEvents()
+  if(tab==='Profile')accountStatus()
   if(!changed && focusIndex>=0){
     const replacement=focusId && el(focusId) || el('view').querySelectorAll(controls)[focusIndex]
     replacement?.focus({preventScroll:true})
   }
   if(changed) motion.enter()
-  if(count>previousCount)motion.cheer(complete)
+  if(count>previousCount && !changed){
+    motion.cheer(complete)
+    if(count-previousCount===1 || count===4)reactPip(count)
+  }
   activePage=tab
   previousCount=count
 }
@@ -220,7 +226,7 @@ function refreshDate(){
   if(document.hidden || lastDay===today())return
   lastDay=today()
   weekOffset=0
-  previousCount=0
+  previousCount=undefined
   draw()
 }
 document.addEventListener('visibilitychange',refreshDate)

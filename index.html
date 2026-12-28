@@ -11,10 +11,11 @@
   <link rel="preload" href="./sky.webp" as="image">
   <link rel="preload" href="./jakarta.ttf" as="font" type="font/ttf" crossorigin>
   <meta name="description" content="Track workouts, steps, meals, coding and monthly expenses in your own browser.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'">
   <link rel="stylesheet" href="./pip.css">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./coach.css">
   <title>Dinflow · Build better days</title>
 </head>
 <body>
@@ -41,9 +42,9 @@
           </div>
           <p id="hint" aria-live="polite"></p>
         </div>
-        <div id="heroActions"><button data-panel="setup" id="start">Set up my day</button><button data-panel="closet" id="level"></button></div>
+        <div id="heroActions"><button data-panel="setup" id="start">Set up my day</button><button id="guide" hidden>My guide</button><button data-panel="closet" id="level"></button></div>
       </div>
-      <div id="orbit"><button type="button" id="pip" title="Ask Pip for a tip" aria-label="Ask Pip for a tip"></button></div>
+      <div id="orbit"><span id="reaction" hidden aria-hidden="true"></span><button type="button" id="pip" title="Ask Pip for a tip" aria-label="Ask Pip for a tip"></button></div>
     </div>
     <div id="view"></div>
   </main>
@@ -84,6 +85,10 @@
   <script src="screens.js"></script>
   <script src="studio.js"></script>
   <script src="training.js"></script>
+  <script src="coach.js"></script>
+  <script src="daily.js"></script>
+  <script src="connect.js"></script>
+  <script src="account.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

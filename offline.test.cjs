@@ -10,7 +10,7 @@ test('the offline cache includes the application, Pip and every launcher icon',a
     match: request=>files.has(request.url.split('/').pop()) ? 'cached' : undefined
   }
   vm.runInNewContext(fs.readFileSync('sw.js','utf8'),{
-    self:{addEventListener:(type,fn)=>events[type]=fn,clients:{claim(){}},registration:{scope:'https://example.org/dinflow/'}},
+    URL, self:{addEventListener:(type,fn)=>events[type]=fn,clients:{claim(){}},registration:{scope:'https://example.org/dinflow/'}},
     caches:{open:async()=>cache,delete:async name=>deleted.push(name)},
     fetch:()=>{throw Error('Unexpected network request')}
   })
@@ -23,6 +23,8 @@ test('the offline cache includes the application, Pip and every launcher icon',a
   assert.ok(deleted.includes('dinflow-v4-pink-pip'))
   assert.ok(deleted.includes('dinflow-v5-pip-motion'))
   assert.ok(deleted.includes('dinflow-v6-studio'))
+  assert.ok(deleted.includes('dinflow-v7-journey'))
+  events.fetch({request:{url:'https://example.org/api/account',method:'GET'},respondWith:()=>assert.fail('Never cache API responses')})
   for(const path of files) assert.ok(fs.existsSync(path||'.'),path)
   const html = fs.readFileSync('index.html','utf8')
   const assets = Array.from(html.matchAll(/(?:src|href)="(?:\.\/)?([^"]+)"/g),m=>m[1])

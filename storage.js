@@ -32,7 +32,11 @@ const plannerData = ((activity,journey) => {
       record(entry) && typeof entry.note==='string' && entry.note.length<=240 &&
       Number.isInteger(entry.minutes) && entry.minutes>=0 && entry.minutes<=1440))
       throw Error('Invalid coding history')
-    if((p.savings!==undefined && !numeric(p.savings)) ||
+    if((p.quest!==undefined && ![0,1,2].includes(p.quest)) ||
+      (p.session!==undefined && !['auto','short','full'].includes(p.session)) ||
+      (data.solves!==undefined && !validLog(data.solves,items=>Array.isArray(items) &&
+        items.length<=100 && items.every(s=>typeof s==='string' && s.length<=100))) ||
+      (p.savings!==undefined && !numeric(p.savings)) ||
       (p.outfit!==undefined && !journey.outfits.includes(p.outfit)) ||
       (p.night!==undefined && typeof p.night!=='boolean') ||
       (p.ready!==undefined && typeof p.ready!=='boolean') ||
