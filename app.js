@@ -97,6 +97,7 @@ function go(name){
 }
 function route(){
   tab=pages.find(p=>p.toLowerCase()===location.hash.slice(1))||'Today'
+  for(const sheet of document.querySelectorAll('dialog[open]'))sheet.close()
   draw()
 }
 window.addEventListener('hashchange',route)
@@ -162,7 +163,7 @@ el('entry').onsubmit = event => {
 function paint(h,count,idx){
   const i=pages.indexOf(tab), changed=activePage!==tab
   const complete=count===4
-  const current=complete && !i?'Done':tab
+  scene(i,count,complete)
   document.title=(i?labels[i]:'Today')+' · Dinflow'
   document.body.dataset.page=tab
   if(!activePage){
@@ -175,20 +176,13 @@ function paint(h,count,idx){
       else button.removeAttribute('aria-current')
     })
   }
-  if(current!==pose){
-    el('pip').innerHTML=robot(current)
-    pose=current
-  }
   const name=state.profile.name.trim().split(/\s+/)[0]
   const greeting=planner.greeting(new Date().getHours())+(name?', '+name:'')+'!'
   el('title').textContent=labels[i]||greeting
   el('date').innerHTML=icon(12)+new Date().toLocaleDateString('en-IN',{weekday:'long',month:'short',day:'numeric'})
-  const hints=[complete?'All four done. Nice work!':count+' of 4 daily goals complete',plan[idx],fmt(state.profile.stepsGoal)+' steps a day',state.profile.diet+' recipes','LeetCode, GitHub or your own project',money(state.profile.income)+' take-home pay','Goals, appearance and backups']
+  const hints=[complete?'All four done. Nice work!':count===0?'Four goals for today':count===3?'One more to go!':count===2?'Halfway there!':'First win of the day!',plan[idx],fmt(state.profile.stepsGoal)+' steps a day',state.profile.diet+' recipes','LeetCode, GitHub or your own project',money(state.profile.income)+' take-home pay','Goals, appearance and backups']
   clearTimeout(resetTip)
   el('hint').textContent=hints[i]
-  el('meter').hidden=!!i
-  el('meter').setAttribute('aria-valuenow',count)
-  el('meter').firstElementChild.style.transform='scaleX('+count/4+')'
   el('pip').onclick=()=>{
     const tips=['Missed a day? Select it in Weekly review.','Tick for recovery on Sunday, too.','Change your goal in Profile.','Separate ingredients with commas.','Save a note for your next session.','Add your commute as a daily cost.','Export a backup before switching devices.']
     el('hint').textContent=complete&&!i?'Pip gives you a gold star!':tips[i]
@@ -199,6 +193,8 @@ function paint(h,count,idx){
   const controls='input,button,select,summary,textarea'
   const focusIndex=Array.from(el('view').querySelectorAll(controls)).indexOf(document.activeElement)
   el('view').innerHTML=h
+  if(tab==='Dev')session(today())
+  if(tab==='Gym')tickTimer()
   if(!changed && focusIndex>=0)el('view').querySelectorAll(controls)[focusIndex]?.focus({preventScroll:true})
   if(changed) motion.enter()
   if(count>previousCount)motion.cheer(complete)
@@ -282,17 +278,18 @@ el('view').addEventListener('change',({target})=>{
           el('moveProgress').textContent=stepPercent(value)+'%'
           el('stepTotal').textContent=fmt(value)
           el('ring').style.setProperty('--percentage',stepPercent(value)+'%')
-          const bar=document.querySelector('.bars>div:last-child')
-          bar.querySelector('i').style.height=stepPercent(value)+'%'
-          bar.querySelector('small').textContent=fmt(value)
         }
+        el('trend').innerHTML=trend()
         notify('Movement saved')
       }
     }
   }else if(habit){
+    const before=growth()
     const checked=target.checked
     const draft = tab==='Dev' ? new FormData(el('practice')) : null
     if(commit({...state,checks:{...state.checks,[key+'-'+habit]:checked}}) && checked){
+      if(!before.night && growth().night)notify('Night sky unlocked · Open Pip’s wardrobe')
+      else if(!before.earned.has(habit))notify(journey.outfits[pages.indexOf(habit)]+' unlocked · Tap Pip’s level')
       const row=document.querySelector('.action.habit-'+pages.indexOf(habit))
       motion.play(row?.querySelector('.badge'),[{transform:'none'},{transform:'translateY(-5px) rotate(-6deg)'},{transform:'none'}],360)
     }
@@ -317,6 +314,7 @@ el('view').addEventListener('submit',event=>{
   }
   if(form.id==='expense'){
     const expense={
+      category:el('category').value,
       name:el('exname').value.trim(), amount:Number(el('examount').value),
       cycle:el('excycle').value, days:el('exdays').disabled?1:Number(el('exdays').value)
     }

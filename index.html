@@ -14,6 +14,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'">
   <link rel="stylesheet" href="./pip.css">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./studio.css">
   <title>Dinflow · Build better days</title>
 </head>
 <body>
@@ -33,8 +34,14 @@
       <div>
         <small id="date"></small>
         <h1 tabindex="-1" id="title"></h1>
-        <p id="hint" aria-live="polite"></p>
-        <div id="meter" role="progressbar" aria-label="Daily goals" aria-valuemin="0" aria-valuemax="4"><div></div></div>
+        <div class="mission">
+          <div id="meter" role="progressbar" aria-label="Daily goals" aria-valuemin="0" aria-valuemax="4">
+            <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18"/><circle id="arc" cx="22" cy="22" r="18" pathLength="100"/></svg>
+            <b id="fraction"></b>
+          </div>
+          <p id="hint" aria-live="polite"></p>
+        </div>
+        <div id="heroActions"><button data-panel="setup" id="start">Set up my day</button><button data-panel="closet" id="level"></button></div>
       </div>
       <div id="orbit"><button type="button" id="pip" title="Ask Pip for a tip" aria-label="Ask Pip for a tip"></button></div>
     </div>
@@ -44,7 +51,14 @@
     <button data-page="Profile">Back up your data</button>
   </footer>
   <div id="toast" hidden><span id="toastText" role="status"></span><button id="undo" hidden>Undo</button></div>
+  <dialog id="sheet" aria-labelledby="sheetTitle">
+    <div class="grip"></div>
+    <div class="heading"><h2 id="sheetTitle"></h2><button id="closeSheet" class="tool" aria-label="Close"></button></div>
+    <div id="inside"></div>
+    <p hidden id="sheetError" role="alert"></p>
+  </dialog>
   <dialog id="editor" aria-labelledby="editDate">
+    <div class="grip"></div>
     <form id="entry">
       <small>Edit check-ins</small>
       <h2 id="editDate"></h2>
@@ -63,10 +77,13 @@
   </dialog>
   <script src="pip.js"></script>
   <script src="activity.js"></script>
+  <script src="journey.js"></script>
   <script src="storage.js"></script>
   <script src="motion.js"></script>
   <script src="planner.js"></script>
   <script src="screens.js"></script>
+  <script src="studio.js"></script>
+  <script src="training.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

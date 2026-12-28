@@ -14,7 +14,7 @@ function overview(idx){
   const items=[
     [idx===6?'Recovery':plan[idx].split(' · ')[0]+' day',idx===6?'Mobility & rest':exercise[plan[idx].split(' · ')[0]].length+' exercises'],
     ['Walk or run',fmt(steps)+' / '+fmt(state.profile.stepsGoal)+' steps'],
-    ['Meals',state.profile.diet],
+    ['Meals',mealFor(idx).n],
     ['Code practice',state.practice?.[today()]?.minutes ? state.practice[today()].minutes+' min logged':'LeetCode or GitHub']
   ]
   const actions=['Workout','Log steps','Recipes','Log code']
@@ -91,15 +91,17 @@ function gymScreen(idx){
   const checked=state.workouts?.[today()]||[]
   return `<div class="split"><section class="card">
     <div class="heading"><h2>${idx===6?'Recovery':type+' session'}</h2><span class="tag">${checked.length} / ${items.length}</span></div>
+    ${restPanel()}
     <p class="caption">Check off each exercise as you go. Mark Gym complete when you’re finished.</p>
     ${items.map((item,i)=>{
       const [name,reps]=item.split(' · ')
-      return `<label class="row liftItem"><input type="checkbox" data-exercise="${i}" ${checked.includes(i)?'checked':''}>
-        <span>${name}<small>${reps||'At your own pace'}</small></span></label>`
+      return `<div class="row lift"><label class="row liftItem"><input type="checkbox" data-exercise="${i}" ${checked.includes(i)?'checked':''}>
+        <span>${name}<small>${reps||'At your own pace'}</small></span></label>
+        <button class="tool" data-demo="${i}" aria-label="Watch ${name}">${icon(9)}</button></div>`
     }).join('')}
     <p class="caption">Warm up, use a comfortable load and stop if you feel pain.</p>
   </section>
-  <aside>${historyPanel('Gym')}<section class="card"><h2>Training week</h2>${rotation(plan,idx)}</section></aside></div>`
+  <aside>${historyPanel('Gym')}${gymHistory()}<section class="card"><h2>Training week</h2>${rotation(plan,idx)}</section></aside></div>`
 }
 
 function moveScreen(){
@@ -118,12 +120,7 @@ function moveScreen(){
     <p class="caption">Enter totals manually. Mark Move when you meet your goal.</p>
   </section>
   <aside>${historyPanel('Move')}
-    <section class="card"><h2>Last 7 days</h2>
-      <div class="bars">${activity.week(state,0).days.map(day=>`<div>
-        <small>${fmt(day.steps)}</small>
-        <div><i style="height:${stepPercent(day.steps)}%"></i></div>
-        <b>${nameDays[(day.date.getDay()+6)%7]}</b></div>`).join('')}</div>
-    </section>
+    <section class="card" id="trend">${trend()}</section>
   </aside></div>`
 }
 
@@ -132,12 +129,11 @@ function recipeResults(){
   const matched=ranked.filter(r=>r.score>0)
   return `<p class="caption" role="status">${!ingredients.trim()?'Separate ingredients with commas.':matched.length?matched.length+' matching recipe'+(matched.length===1?'':'s'):'No matches. Here are the other options.'}</p>
     ${(matched.length?matched:ranked).map((r,i)=>`<details class="recipe" ${i===0?'open':''}>
-      <summary><span>${r.n}<small>${r.i.join(' · ')}</small></span><span class="tag">~${r.p} g</span></summary><p>${r.how}</p>
+      <summary>${dish(r)}<span>${r.n}<small>${r.i.join(' · ')}</small></span><span class="tag">~${r.p} g</span></summary><p>${r.how}</p>
     </details>`).join('')}`
 }
 function foodScreen(idx){
   const diet=state.profile.diet
-  const meals=['Eggs or paneer with roti','Dal, rice and curd','Chicken or soya pulao','Moong chilla and curd','Fish or rajma with rice','Chicken or paneer bowl','Seasonal vegetables and leftovers']
   return `<div class="split"><section class="card">
     <h2>What’s in your kitchen?</h2>
     <label class="field">Diet<select data-profile="diet">${choices(['Vegetarian','Non-vegetarian'],diet)}</select></label>
@@ -145,8 +141,8 @@ function foodScreen(idx){
     <div id="matches">${recipeResults()}</div>
     <p class="caption">Protein estimates vary with portion size.</p>
   </section>
-  <aside>${historyPanel('Food')}<section class="card"><h2>Meal rotation</h2>
-    ${rotation(meals.map(x=>diet==='Vegetarian'?x.replace(/^(Eggs|Chicken|Fish) or /,''):x),idx)}
+  <aside>${historyPanel('Food')}<section class="card"><h2>My weekly menu</h2>
+    ${menuEditor(idx)}
   </section></aside></div>`
 }
 
@@ -162,7 +158,7 @@ function devScreen(){
     </form>
     <p class="caption">Mark Dev after coding, solving a problem or making a GitHub contribution.</p>
   </section>
-  <aside>${historyPanel('Dev')}
+  <aside>${calendar()}${historyPanel('Dev')}
     <section class="card"><h2>Recent practice</h2>
     ${recent.map(([date,item])=>`<div class="entry"><small>${shortDate.format(new Date(date+'T12:00:00'))} · ${item.minutes} min</small>${safe(item.note)}</div>`).join('')||'<p class="caption">Your seven most recent sessions will appear here.</p>'}
     </section>
@@ -182,9 +178,10 @@ function moneyScreen(){
         ${[['Needs',.5],['Wants',.3],['Save or repay debt',.2]].map(([label,share])=>`<div class="row">${label} · ${share*100}%<b>${money(income*share)}</b></div>`).join('')}
       </details>
     </section>
+    ${budgetChart(spent,left)}
     <section class="card"><h2>Regular expenses</h2>
       ${state.expenses.map((e,i)=>`<div class="row cost">
-        <div>${safe(e.name)}<small>${e.cycle==='daily'?money(e.amount)+' × '+e.days+' days':'Monthly'}</small></div>
+        <div>${safe(e.name)}<small>${safe(e.category||"Other")} · ${e.cycle==='daily'?money(e.amount)+' × '+e.days+' days':'Monthly'}</small></div>
         <b>${money(planner.monthly(e))}</b>
         <button class="tool" data-remove="${i}" aria-label="Remove ${safe(e.name)}">${icon(14)}</button>
       </div>`).join('')||'<p class="caption">Add a recurring cost to see its monthly total.</p>'}
@@ -192,6 +189,7 @@ function moneyScreen(){
     <section class="card"><h2>Add an expense</h2>
       <form id="expense">
         <label class="field">Description<input id="exname" required maxlength="80" placeholder="Metro"></label>
+        <label class="field">Category<select id="category">${choices(journey.categories,'Other')}</select></label>
         <label class="field">Cost in ₹<input id="examount" required type="number" inputmode="decimal" min="0.01" step="0.01" max="1000000000"></label>
         <label class="field">Frequency<select id="excycle"><option value="daily">Per working day</option><option value="monthly">Monthly</option></select></label>
         <label class="field" id="daysField">Working days per month<input id="exdays" type="number" inputmode="numeric" min="1" max="31" value="22" required></label>
@@ -218,6 +216,8 @@ function profileScreen(){
     </section>
     <aside>
       <section class="card"><h2>Appearance</h2>
+        <button class="row setting" data-panel="closet">Pip’s wardrobe <b>Level ${growth().level} ${icon(7)}</b></button>
+        <button class="row setting" data-panel="setup">Set up my day ${icon(7)}</button>
         <button class="row setting" id="switchTheme">Theme <b>${document.documentElement.dataset.theme==='dark'?'Dark':'Light'} ${icon(7)}</b></button>
         <button class="row setting" id="switchMotion" ${reduced.matches?'disabled':''}>Animations <b>${reduced.matches?'Reduced by system':document.documentElement.classList.contains('still')?'Paused':'On'} ${icon(7)}</b></button>
       </section>

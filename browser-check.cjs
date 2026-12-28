@@ -42,6 +42,13 @@ async function exercise(browser,width,reducedMotion){
       await image.decode()
     }
   })
+  if(engine==='chromium' && width!==320){
+    await page.waitForFunction(()=>!document.getAnimations().some(a=>a.effect.getTiming().iterations!==Infinity))
+    const snap=await page.screenshot({type:'jpeg',quality:80,fullPage:width>600})
+    console.log('::group::Review '+width)
+    for(const chunk of snap.toString('base64').match(/.{1,4096}/g)) console.log('preview-'+width+' '+chunk)
+    console.log('::endgroup::')
+  }
   const pause = page.locator('#motion')
   if(reducedMotion==='reduce'){
     assert.ok(await pause.isHidden())

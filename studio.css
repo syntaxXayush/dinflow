@@ -1,0 +1,110 @@
+/* Pip, daily progress and personalisation */
+.mission,#heroActions,.rest,.toggle,.breakdown,.grip{display:flex;align-items:center;gap:10px}
+#meter{display:grid;place-items:center;flex:none;width:46px;position:relative;font-size:13px;letter-spacing:-.045em}
+#meter svg{width:100%;transform:rotate(-90deg);fill:none;stroke:#fff9;stroke-width:5}
+#meter b{position:absolute}
+#arc{stroke:#704bcc;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .65s cubic-bezier(.22,.74,.22,1)}
+#heroActions{margin-top:14px;gap:8px;flex-wrap:wrap}
+#heroActions button{background:#fffc;border:1px solid #fffe;color:#452974;border-radius:24px;font-size:13px;min-height:40px;padding:0 16px;box-shadow:0 3px 12px #52308410}
+#heroActions #start{background:#38275e;color:white;border-color:transparent}
+#level span{color:#9e43be;font-size:18px}
+#heroActions button:hover{transform:translateY(-2px)}
+.hero.night{background-color:#35255a;background-blend-mode:multiply;color:#fff}
+.night:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 76% 90%,#9866f49e,transparent 52%),radial-gradient(circle at 69% 44%,#fff9 1px,transparent 2px) 0 0/71px 61px,radial-gradient(circle at 80% 60%,#ffde9b88 1px,transparent 2px) 0 0/119px 83px;mask-image:linear-gradient(90deg,transparent 34%,black)}
+.night #date,.night #hint{color:#fcf0ff}
+.night #arc{stroke:#ff89cb}
+.night #meter svg{stroke:#ffffff42}
+.pose{display:block;aspect-ratio:1;background:url('./poses.webp') 0 0/200% 200% no-repeat;filter:drop-shadow(0 6px 5px #6d2b7925)}
+.pose2{background-position:100% 0}
+.pose3{background-position:0 100%}
+.pose4{background-position:100% 100%}
+#pip .pose{width:82%;margin:auto;animation:hoverbot 3.6s ease-in-out infinite}
+#orbit:has(.pose):before{content:'';position:absolute;bottom:3%;left:30%;width:40%;height:6%;background:#5a336746;border-radius:50%;filter:blur(4px);pointer-events:none}
+.welcome{display:flex;align-items:center;justify-content:space-evenly;background:#f5d4f4 url('./sky.webp') center/cover;padding:14px 8px;border-radius:20px;gap:6px;color:#38275e}
+.welcome strong{font-size:24px;line-height:1.1;letter-spacing:-.045em}
+#setup .primary,#sky{width:100%}
+.outfits{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0}
+.outfits button{display:grid;justify-items:center;padding:12px 0;gap:3px;background:var(--soft);border:2px solid transparent;border-radius:18px}
+.outfits .pose{width:68px}
+.outfits button[aria-pressed=true]{border-color:var(--brand);background:var(--wash)}
+.outfits button:disabled{opacity:.68;filter:grayscale(.72)}
+.outfits small{font-size:11px}
+#week{touch-action:pan-y pinch-zoom}
+.grip{display:none}
+#sheet .heading{margin-bottom:14px}
+#sheet h2{margin:0}
+#sheetError{color:var(--brand)}
+/* Training and movement */
+.rest{background:var(--wash);border-radius:18px;padding:14px;margin:18px 0}
+.rest select{width:auto;padding:9px 6px;background:var(--paper);font-size:14px}
+.rest>div{margin-right:auto}
+#clock{display:block;font-size:25px;line-height:1.18;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#resetTimer{width:32px;min-height:44px;font-size:23px}
+.lift{padding:0}
+.liftItem{border:0;flex:1}
+#figure{width:100%;height:min(34vh,270px);background:#f4efff;border-radius:18px}
+#scrub{padding:0;min-height:38px;accent-color:var(--brand);cursor:ew-resize}
+@property --percentage{syntax:'<percentage>';inherits:false;initial-value:0%}
+.ring{transition:--percentage .6s}
+@keyframes fillRing{from{--percentage:0%}}
+.ring{animation:fillRing .7s cubic-bezier(.23,.78,.23,1)}
+.toggle{gap:0;background:var(--soft);padding:3px;border-radius:15px}
+.toggle button{min-height:36px;padding:0 10px;font-size:12px;border-radius:12px;color:var(--dim)}
+.toggle [aria-pressed=true]{box-shadow:var(--shadow);color:var(--brand);background:var(--paper)}
+.trend{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:20px 0 10px}
+.trend button{flex-direction:column;justify-content:end;font-size:12px}
+.trend small{font-size:10px;max-width:100%;overflow-wrap:anywhere}
+.trend span{display:flex;align-items:end;background:var(--soft);width:60%;height:110px;border-radius:12px}
+.trend i{background:linear-gradient(#62c9fa,#608be9);width:100%;border-radius:12px;transform-origin:bottom;animation:rise .4s ease-out}
+.trend button:hover i{background:var(--brand)}
+@keyframes rise{from{transform:scaleY(0)}}
+/* Kitchen, practice and monthly plan */
+.dish{display:block;width:66px;aspect-ratio:1;flex:none;border-radius:16px;background:url('./dishes.webp') 0 0/300% 200%}
+.recipe summary span:nth-child(2){flex:1}
+.recipe[open] .dish{transform:scale(1.07)}
+.recipe .dish{transition:transform .3s}
+.meal select{flex:1;font-size:14px;padding:10px 5px}
+.meal .dish{width:42px;border-radius:50%}
+.contributions{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:16px -1px 12px}
+.contributions button{aspect-ratio:1;border:2px solid var(--paper);border-radius:7px;background:var(--soft)}
+.contributions .c1{background:#d6c3ff}
+.contributions .c2{background:#ae8cf3}
+.contributions .c3{background:#8960dc}
+.contributions .c4{background:#6535ae}
+.contributions button:is(:hover,[aria-pressed=true]){outline:2px solid var(--brand);outline-offset:-1px}
+#session{padding:12px 16px;background:var(--soft);border-radius:16px;font-size:14px}
+.breakdown{margin:16px 0;gap:22px}
+.breakdown>div:last-child{flex:1;min-width:0}
+.breakdown .row{width:100%;font-size:13px;min-height:42px;flex-wrap:wrap;gap:6px;justify-content:start}
+.breakdown .row i{width:10px;height:10px;border-radius:50%}
+.breakdown .row b{margin-left:auto}
+.breakdown [aria-pressed=true]{color:var(--brand);background:var(--wash)}
+.donut{display:grid;place-items:center;width:30%;aspect-ratio:1;border-radius:50%;font-size:clamp(16px,2vw,24px)}
+.donut b{width:71%;aspect-ratio:1;display:grid;place-items:center;background:var(--paper);border-radius:50%}
+progress{width:100%;accent-color:var(--brand)}
+@media(max-width:560px){
+  #meter{width:35px;font-size:11px}
+  .mission{gap:7px}
+  #heroActions{gap:5px;margin-top:10px;width:125%}
+  #heroActions button{font-size:11px;min-height:36px;padding:0 10px;gap:4px}
+  #level span{font-size:14px}
+  #pip .pose{width:81%}
+  .grip{display:flex;justify-content:center;height:28px;margin:-12px 0 3px;touch-action:none}
+  .grip:before{content:'';width:46px;height:5px;border-radius:4px;background:var(--line)}
+  dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:26px 26px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+  .rest{gap:6px;padding:10px}
+  .rest .primary{padding:10px}
+  .dish{width:48px}
+  .contributions button{border-width:1px;border-radius:5px}
+  .breakdown{gap:12px}
+  .recipe{padding:0 10px}
+}
+@media(max-width:360px){
+  #heroActions button{padding:0 7px}
+  #clock{font-size:20px}
+  .rest small{font-size:11px}
+  .rest{gap:4px;padding:8px}
+  .outfits .pose{width:58px}
+  .recipe summary{font-size:13px}
+  .recipe .tag{padding:4px 7px}
+}
