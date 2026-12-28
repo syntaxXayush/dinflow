@@ -106,6 +106,10 @@ async function exercise(browser,width,reducedMotion){
   }
   await page.locator('[data-demo]').first().click()
   assert.equal(await page.locator('#playRep').isHidden(),reducedMotion==='reduce')
+  if(reducedMotion!=='reduce'){
+    await page.locator('[data-speed="0.5"]').click()
+    assert.equal(await page.locator('[data-speed="0.5"]').getAttribute('aria-pressed'),'true')
+  }
   await page.locator('#scrub').press('End')
   assert.equal(await page.locator('#scrub').inputValue(),'100')
   await page.locator('#closeSheet').click()
@@ -118,7 +122,22 @@ async function exercise(browser,width,reducedMotion){
   assert.equal(await page.locator('#clock').textContent(),'1:30')
   await open('Move')
   await page.locator('#walk').click()
-  await page.locator('#closeSheet').click()
+  if(engine==='chromium'){
+    await page.evaluate(()=>{
+      Object.defineProperty(window,'DeviceMotionEvent',{configurable:true,value:{requestPermission:async()=>'granted'}})
+    })
+    await page.locator('#startWalk').click()
+    await page.evaluate(()=>{
+      for(const z of [9.8,9.8,12.8,12.8]){
+        const event=new Event('devicemotion')
+        Object.defineProperty(event,'accelerationIncludingGravity',{value:{x:0,y:0,z}})
+        window.dispatchEvent(event)
+      }
+    })
+    await page.locator('#startWalk').click()
+    await page.locator('#saveWalk').click()
+    assert.equal(await page.locator('#steps').inputValue(),'1')
+  }else await page.locator('#closeSheet').click()
   await page.locator('#steps').fill('2500')
   await page.locator('#steps').blur()
   assert.equal(await page.locator('#moveProgress').textContent(),'50%')
@@ -130,6 +149,21 @@ async function exercise(browser,width,reducedMotion){
   assert.equal(await page.locator('.recipe').count(),1)
   await page.locator('[data-meal="0"]').selectOption({index:2})
   await open('Dev')
+  if(engine==='chromium' && width===390){
+    await page.evaluate(()=>{
+      const original=window.fetch
+      window.fetch=(url,options)=>String(url).startsWith('https://api.github.com/')?
+        Promise.resolve(Response.json([{type:'PushEvent',actor:{login:'tester'},repo:{name:'tester/solutions'},created_at:new Date().toISOString()}])):original(url,options)
+    })
+    await page.locator('#connectGit').click()
+    await page.locator('#githubForm [name="user"]').fill('tester')
+    await page.locator('#githubForm [name="repo"]').fill('solutions')
+    await page.locator('#githubForm button').click()
+    await page.locator('#eventList [data-day]').waitFor()
+    assert.match(await page.locator('#eventList').textContent(),/1 solution push/)
+    await page.locator('#linkGit').click()
+    await page.locator('#unlinkGit').click()
+  }
   await page.locator('textarea').fill('Refactor <code> & test')
   await page.locator('[name="minutes"]').fill('25')
   await page.locator('#solveForm input').fill('Two Sum')

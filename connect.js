@@ -160,15 +160,18 @@ function githubSheet(){
       el('sheetError').textContent='Use just the username and repository name.'
       return
     }
-    preference('github',user)
-    preference('solutions',repo)
+    if(!preference('github',user) || !preference('solutions',repo)){
+      el('sheetError').hidden=false
+      el('sheetError').textContent='Could not save settings on this device.'
+      return
+    }
     el('sheet').close()
     refreshEvents(true)
   }
   el('unlinkGit').onclick=()=>{
     preference('github','')
     preference('solutions','')
-    latestEvents=null
+    latestEvents=loadingEvents=null
     el('sheet').close()
     refreshEvents()
   }
@@ -200,7 +203,7 @@ async function refreshEvents(force=false){
     const days=coach.events(latestEvents.rows,user,repo)
     list.innerHTML=`<p class="caption">${safe(user)} · Recent public events may be delayed. Tap a day to review its Dev check-in.</p>
       ${days.slice(0,7).map(d=>`<button class="row setting" data-day="${d.key}">
-        ${shortDate.format(new Date(d.key+'T12:00:00'))}<span>${d.count} events${d.linked?' · '+d.linked+' solution pushes':''}</span>${icon(7)}</button>`).join('')||'<small>No matching activity in the latest events.</small>'}
+        ${shortDate.format(new Date(d.key+'T12:00:00'))}<span>${d.count} event${d.count===1?'':'s'}${d.linked?' · '+d.linked+' solution push'+(d.linked===1?'':'es'):''}</span>${icon(7)}</button>`).join('')||'<small>No matching activity in the latest events.</small>'}
       <button class="textButton" id="refreshGit">Refresh</button>`
   }catch{
     if(user!==preference('github'))return
