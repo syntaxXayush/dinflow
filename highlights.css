@@ -1,0 +1,124 @@
+/* Habit screens use the same four colours as Today. */
+body[data-page=Gym]{--accent:#ff985b}
+body[data-page=Move]{--accent:#50caff}
+body[data-page=Food]{--accent:#ffce60}
+body[data-page=Dev]{--accent:#ab89ff}
+body[data-page=Money]{--accent:#6de9c7}
+body[data-page=Profile]{--accent:#ff97c8}
+body:not([data-page=Today]) .hero{
+  background-image:linear-gradient(103deg,color-mix(in srgb,var(--accent) 28%,white) 4%,transparent 80%),url('./sky.webp')
+}
+body:not([data-page=Today]) .hero.night{background-image:linear-gradient(93deg,#433663,transparent),url('./sky.webp')}
+.hero.night #heroActions button:first-child,.hero.night #heroActions #guide{background:#ffdcf1;color:#48214d}
+.action .kicker b{background:#fff9;border-radius:12px;font-size:10px;letter-spacing:.03em;padding:2px 7px}
+.action.finished strong{text-decoration:none}
+.action.finished .badge{opacity:1}
+.action.finished:before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--tint);border-radius:inherit;pointer-events:none}
+.action .subline,.action small{font-weight:670}
+#pip{position:relative}
+.dock{position:relative;isolation:isolate}
+.dock .link[aria-current]{background:transparent}
+.navPill{position:absolute;z-index:-1;left:0;top:0;pointer-events:none;border-radius:16px;background:var(--wash)}
+.draftStatus,.walkLine,.identity,.focusPanel,.dishActions{display:flex;align-items:center;gap:14px}
+.draftStatus,.walkLine{justify-content:space-between}
+.draftStatus{padding:4px 0;border-bottom:1px solid var(--line)}
+.draftStatus small{font-weight:650}
+.focusPanel{
+  position:relative;width:100%;isolation:isolate;text-align:left;overflow:hidden;
+  margin:16px 0 0;padding:20px;border-radius:21px;justify-content:space-between;
+  background:linear-gradient(120deg,var(--pastel),color-mix(in srgb,var(--tint) 53%,white));
+  color:#2b213e
+}
+.focusPanel:before,.balance:before{
+  content:'';position:absolute;right:-66px;top:-74px;width:238px;height:238px;
+  border:1px solid #fff6;border-radius:50%;box-shadow:0 0 0 21px #ffffff1a,0 0 0 42px #ffffff14;pointer-events:none;z-index:-1
+}
+.focusPanel small,.balance small{font-size:12px;font-weight:750;color:var(--tone);letter-spacing:.015em}
+.focusPanel strong{display:block;font-size:clamp(19px,2.4vw,28px);letter-spacing:-.04em;line-height:1.14;margin:6px 0}
+.focusPanel em{font-size:14px;font-weight:650;font-style:normal;letter-spacing:0}
+.leadCopy{flex:1;min-width:0;font-size:13px;font-weight:620}
+.previewFigure,.focusPanel .pose{width:min(38%,154px);flex:none}
+.previewFigure{filter:drop-shadow(0 6px 7px #835b8924)}
+.segments{display:flex;gap:4px;margin-top:16px;max-width:220px}
+.segments i{display:block;flex:1;height:6px;border-radius:6px;background:#fff9}
+.segments i.filled{background:var(--tone)}
+.focusPanel.habit-2{justify-content:start;margin-top:16px;gap:22px}
+.focusPanel .ring{background:conic-gradient(#276bb1 var(--percentage),#ffffff90 0);box-shadow:0 5px 18px #457cd81c}
+.focusPanel .ring:before{background:#e8f6ff}
+.focusPanel .textButton{color:#174e80}
+.focusPanel .stat{overflow-wrap:anywhere}
+.walkLine #walk{margin:0;flex:none}
+.walkLine small{text-align:right;font-weight:650}
+.nextHeading{margin-top:25px}
+.focusPanel.habit-3{margin:0}
+.focusPanel .dish{width:min(39%,170px);border-radius:50%;box-shadow:0 14px 22px #8e570f25;flex:none}
+.dishActions{gap:8px;margin-top:14px;flex-wrap:wrap}
+.dishActions button,#jumpCost{border-radius:16px;min-height:40px;background:#ffffffa6;padding:0 13px;font-size:13px;color:#392447;gap:4px}
+.dishActions button:first-child{background:#392447;color:#fff}
+.dishActions svg,#jumpCost svg{width:15px}
+.cookPhoto{padding:12px;background:#fff0da;border-radius:18px}
+.cookPhoto .dish{width:min(80%,240px);border-radius:50%;margin:auto}
+.practiceStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.practiceStats div+div{border-left:1px solid #7345b92b;padding-left:16px}
+.practiceStats strong{margin:3px 0 0;font-size:clamp(20px,2.3vw,27px);font-variant-numeric:tabular-nums}
+.balance{position:relative;isolation:isolate;border-radius:21px;padding:21px;background:linear-gradient(130deg,#144e50,#225d61 50%,#377979);color:white;overflow:hidden}
+.balance small{color:#c1fbe9}
+.balance:before{border-color:#c8fff933}
+.balance .stat.negative{color:#ffcecc}
+.costTrack{background:#ffffff42;border-radius:10px;overflow:hidden;margin:14px 0}
+.costTrack span{display:block;background:#a2f4cf;height:7px;transform-origin:left;animation:charge .48s ease-out}
+.balance .walkLine{font-size:13px;font-weight:660;gap:8px}
+#jumpCost{background:#cdf9e7;color:#154344;flex:none}
+#expense{scroll-margin-block:32px}
+.avatar{width:62px;height:62px;display:grid;place-items:center;flex:none;background:linear-gradient(150deg,#ffdeef,#f3a0d7);color:#692551;border-radius:50%;font-size:25px;font-weight:780}
+.identity small{margin-top:4px}
+.split .check.row:not(.action .check):has(:checked){background:var(--wash);color:var(--brand)}
+@media(max-width:940px){
+  .dock{
+    position:fixed;inset:auto 12px calc(9px + env(safe-area-inset-bottom));padding:5px;
+    max-width:525px;margin:auto;background:color-mix(in srgb,var(--paper) 94%,transparent);
+    backdrop-filter:blur(18px);box-shadow:0 5px 25px #25193520,0 2px 4px #25193508;border:1px solid var(--line);border-radius:24px
+  }
+  .dock .link{font-size:12px}
+  .navPill{border-radius:19px}
+  html{scroll-padding-bottom:calc(105px + env(safe-area-inset-bottom))}
+}
+@media(max-width:560px){
+  .action .kicker b{font-size:10px;padding:2px 5px}
+  .action small,.subline{font-size:12px}
+  .subline{max-width:62%}
+  .focusPanel,.balance{padding:16px;gap:10px;border-radius:18px}
+  .leadCopy{font-size:12px}
+  .focusPanel.habit-2{gap:14px}
+  .focusPanel .stat{font-size:27px}
+  .focusPanel strong{font-size:21px}
+  .focusPanel .dish{width:36%}
+  .dishActions{gap:5px}
+  .dishActions button{padding:0 10px}
+  .practiceStats div+div{padding-left:10px}
+  .practiceStats small{font-size:11px}
+  .practiceStats em{font-size:12px}
+  .walkLine #walk{padding:12px}
+  .recipe summary{min-height:76px}
+}
+@media(max-width:360px){
+  .dock{left:6px;right:6px}
+  .dock .link{font-size:11px}
+  .action .kicker b{font-size:9px;padding:1px 4px}
+  .action small,.subline{font-size:11px}
+  .subline{max-width:56%}
+  .focusPanel,.balance{padding:13px}
+  .focusPanel strong{font-size:18px}
+  .dishActions button{padding:0 8px;font-size:12px}
+  .dishActions svg{display:none}
+  .practiceStats{gap:2px}
+  .focusPanel.habit-2{gap:9px}
+  .focusPanel .ring{width:77px}
+  .focusPanel .stat{font-size:24px}
+  .walkLine{gap:6px}
+}
+@media(forced-colors:active){
+  .dock [aria-current]{outline:2px solid Highlight}
+  input[type=checkbox]{appearance:auto}
+  .costTrack span,.segments i.filled{background:Highlight}
+}

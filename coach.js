@@ -45,16 +45,55 @@ const coach=((activity,journey)=>{
     const pending=activity.habits.filter(h=>!state.checks[key+'-'+h])
     const steps=Math.max(0,state.profile.stepsGoal-(state.steps[key]||0))
     const logged=state.practice?.[key]?.minutes||0
+    const solves=state.solves?.[key]?.length||0
+    const practiced=!!(solves || logged || state.practice?.[key]?.note?.trim())
     const focus=state.profile.goal==='Improve endurance'?'Move':'Gym'
-    const priority=[steps===0 && 'Move',logged>0 && 'Dev',state.workouts?.[key]?.length && 'Gym',
+    const priority=[steps===0 && 'Move',practiced && 'Dev',state.workouts?.[key]?.length && 'Gym',
       [8,12,13,19,20].includes(now.getHours()) && 'Food',focus,...pending]
-    return {habit:priority.find(h=>pending.includes(h)),pending,steps,logged}
+    return {habit:priority.find(h=>pending.includes(h)),pending,steps,logged,solves,practiced}
   }
 
+  // Use stable exercise IDs even when the visible list is reordered.
   function session(goal,length,items){
     const n=length==='short'?2:length==='full'?items.length:
       ({'Build muscle':5,'Lean muscle':4,'Maintain fitness':3,'Improve endurance':2})[goal]
     return items.slice(0,n)
+  }
+
+  function workout(state,key,size,mode=state.profile.session||'auto'){
+    const current=state.workoutPlans?.[key]
+    if(current && current.mode===mode)return current
+    const weekday=date=>(new Date(date+'T12:00:00').getDay()+6)%7
+    const group=date=>weekday(date)===6?3:weekday(date)%3
+    const ids=Array.from({length:size},(_,i)=>i)
+    const completed=ids.filter(i=>state.workouts?.[key]?.includes(i))
+    const target=session(state.profile.goal,mode,ids).length
+    const recent=Object.keys(state.workouts||{})
+      .filter(d=>d<key && group(d)===group(key) && state.workouts[d].length)
+      .sort().reverse().slice(0,3)
+    const rank=i=>recent.reduce((score,d,j)=>score+(state.workouts[d].includes(i)?4>>j:0),0)
+    // Keep at least one main movement. Rotate less recent accessories in.
+    const ordered=ids.slice(1).sort((a,b)=>rank(a)-rank(b)||a-b)
+    const selection=[...new Set([...completed,0,...ordered])]
+    const count=Math.max(target,completed.length)
+    return {mode,ids:selection.slice(0,count).sort((a,b)=>a-b)}
+  }
+
+  function logExercise(state,key,size,id,checked){
+    const plan=workout(state,key,size)
+    if(!plan.ids.includes(id))throw RangeError('Exercise outside this session')
+    const done=new Set(state.workouts?.[key]||[])
+    if(checked)done.add(id)
+    else done.delete(id)
+    return {...state,workouts:{...state.workouts,[key]:[...done]},
+      workoutPlans:{...state.workoutPlans,[key]:plan}}
+  }
+
+  function codingSummary(state,key){
+    const entry=state.practice?.[key]
+    const solves=state.solves?.[key]?.length||0
+    return [solves && solves+' solved',entry?.minutes && entry.minutes+' min'].filter(Boolean).join(' · ') ||
+      (entry?.note?.trim()?'Note saved':'')
   }
 
   // A peak is counted only after a low sample and a minimum separation.
@@ -91,6 +130,6 @@ const coach=((activity,journey)=>{
     }
     return [...days.values()].sort((a,b)=>b.key.localeCompare(a.key))
   }
-  return {report,next,session,counter,quests,badges,events}
+  return {report,next,session,workout,logExercise,codingSummary,counter,quests,badges,events}
 })(typeof module==='undefined'?activity:require('./activity.js'),typeof module==='undefined'?journey:require('./journey.js'))
 if(typeof module!=='undefined')module.exports=coach

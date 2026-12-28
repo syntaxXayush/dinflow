@@ -44,9 +44,37 @@ function createMotion(reduced, initialPause, root, trigger){
     const rest = i===30 ? 0 : Math.exp(-6*t)*(Math.cos(11*t)+6/11*Math.sin(11*t))
     return {transform:`translateY(${rest*14}px) rotate(${-rest*6}deg) scale(${1-.13*rest})`}
   })
+  let pill,observedDock
+  function highlightNav(animate=false){
+    const dock=document.querySelector('#tabs .dock')
+    if(!dock)return
+    if(!pill){
+      pill=document.createElement('span')
+      pill.className='navPill'
+      pill.setAttribute('aria-hidden','true')
+      dock.prepend(pill)
+      observedDock=new ResizeObserver(()=>highlightNav())
+      observedDock.observe(dock)
+      dock.querySelectorAll('button').forEach(b=>observedDock.observe(b))
+    }
+    const current=dock.querySelector('[aria-current]')
+    const old=pill.hidden?null:pill.getBoundingClientRect()
+    pill.hidden=!current
+    if(!current)return
+    const x=current.offsetLeft,y=current.offsetTop
+    const width=current.offsetWidth,height=current.offsetHeight
+    const previous=pill.offsetLeft
+    Object.assign(pill.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'})
+    if(!animate || !old?.width || !width || previous===x)return
+    play(pill,[
+      {transform:`translateX(${previous-x}px) scaleX(${old.width/width})`},
+      {transform:'translateX(0) scaleX(1)'}
+    ],370,0,'cubic-bezier(.21,.88,.28,1.08)')
+  }
   function enter(){
-    if(still()) return
     stop()
+    highlightNav(true)
+    if(still())return
     play(document.getElementById('pip'),spring,620,0,'linear')
     play(document.querySelector('#tabs [aria-current] svg'),spring,410,0,'linear')
     play(document.getElementById('title'),[{opacity:.25,transform:'translateY(6px)'},{opacity:1,transform:'none'}],270)
@@ -77,5 +105,25 @@ function createMotion(reduced, initialPause, root, trigger){
       else bit.remove()
     }
   }
+  const pip=document.getElementById('pip')
+  let tilt
+  function neutral(){
+    tilt?.cancel()
+    tilt=null
+  }
+  pip.addEventListener('pointermove',event=>{
+    if(still() || event.pointerType!=='mouse' || !pip.animate)return
+    const bounds=pip.getBoundingClientRect()
+    const x=(event.clientX-bounds.left)/bounds.width-.5
+    const y=(event.clientY-bounds.top)/bounds.height-.5
+    const actor=pip.firstElementChild
+    if(!actor)return
+    neutral()
+    // Use individual transforms so floating and reacting can continue.
+    tilt=actor.animate([{rotate:(x*10)+'deg',translate:`${x*8}px ${y*5}px`}],{duration:100,fill:'forwards'})
+  })
+  pip.addEventListener('pointerleave',neutral)
+  reduced.addEventListener('change',neutral)
+  trigger.addEventListener('click',neutral)
   return {enter,cheer,play}
 }

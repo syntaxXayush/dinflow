@@ -24,6 +24,7 @@ test('the offline cache includes the application, Pip and every launcher icon',a
   assert.ok(deleted.includes('dinflow-v5-pip-motion'))
   assert.ok(deleted.includes('dinflow-v6-studio'))
   assert.ok(deleted.includes('dinflow-v7-journey'))
+  assert.ok(deleted.includes('dinflow-v8-coach'))
   events.fetch({request:{url:'https://example.org/api/account',method:'GET'},respondWith:()=>assert.fail('Never cache API responses')})
   for(const path of files) assert.ok(fs.existsSync(path||'.'),path)
   const html = fs.readFileSync('index.html','utf8')

@@ -28,6 +28,16 @@ const plannerData = ((activity,journey) => {
     if(data.workouts!==undefined && !validLog(data.workouts,items=>
       Array.isArray(items) && items.every(i=>Number.isInteger(i) && i>=0 && i<5)))
       throw Error('Invalid workout history')
+    if(data.workoutPlans!==undefined){
+      if(!validLog(data.workoutPlans,item=>record(item) && ['full','short','auto'].includes(item.mode) &&
+        Array.isArray(item.ids) && item.ids.length>0 && item.ids.length<=5 &&
+        new Set(item.ids).size===item.ids.length))throw Error('Invalid session plan')
+      for(const [key,{ids}] of Object.entries(data.workoutPlans)){
+        const size=[2,5,4,5,5,4,5][new Date(key+'T12:00:00').getDay()]
+        if(!ids.every(i=>Number.isInteger(i) && i>=0 && i<size) ||
+          !data.workouts?.[key]?.every(i=>ids.includes(i)))throw Error('Workout and plan do not match')
+      }
+    }
     if(data.practice!==undefined && !validLog(data.practice,entry=>
       record(entry) && typeof entry.note==='string' && entry.note.length<=240 &&
       Number.isInteger(entry.minutes) && entry.minutes>=0 && entry.minutes<=1440))

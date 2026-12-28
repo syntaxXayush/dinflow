@@ -1,8 +1,8 @@
 'use strict'
-const CACHE = 'dinflow-v8-coach'
+const CACHE = 'dinflow-v9-polish'
 const ASSETS = [
   './','./index.html','./style.css','./pip.css','./pip.js','./pip.webp',
-  './coach.js','./coach.css','./daily.js','./connect.js','./account.js',
+  './highlights.css','./highlights.js','./drafts.js','./coach.js','./coach.css','./daily.js','./connect.js','./account.js',
   './activity.js','./storage.js','./motion.js','./app.js','./manifest.webmanifest',
   './journey.js','./studio.js','./training.js','./studio.css','./poses.webp','./dishes.webp',
   './objects.webp','./sky.webp','./jakarta.ttf','./planner.js','./screens.js',
@@ -15,7 +15,7 @@ self.addEventListener('message',event=>{
   if(event.data==='activate')event.waitUntil(self.skipWaiting())
 })
 self.addEventListener('activate',event=>{
-  const retired = ['dinflow-v1','dinflow-v2-pip','dinflow-v3-weekly','dinflow-v4-pink-pip','dinflow-v5-pip-motion','dinflow-v6-studio','dinflow-v7-journey']
+  const retired = ['dinflow-v1','dinflow-v2-pip','dinflow-v3-weekly','dinflow-v4-pink-pip','dinflow-v5-pip-motion','dinflow-v6-studio','dinflow-v7-journey','dinflow-v8-coach']
   event.waitUntil(Promise.all(retired.map(key=>caches.delete(key))).then(()=>self.clients.claim()))
 })
 self.addEventListener('notificationclick',event=>{

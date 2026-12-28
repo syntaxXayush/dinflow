@@ -23,6 +23,7 @@ function today(){return iso(new Date())}
 function save(next,restore=false){
   if(!store) throw Error('Browser storage is unavailable.')
   store.commit(next,restore)
+  if(restore)drafts.reset()
   state = store.value
   notice()
 }
@@ -33,6 +34,12 @@ function commit(next,refresh=true,restore=false){
   try { save(next,restore) }
   catch(error){ notice(saveError(error)); draw(); return false }
   if(refresh) draw()
+  return true
+}
+function submitDraft(id,next){
+  if(!commit(next,false))return false
+  drafts.clear(id)
+  draw()
   return true
 }
 function safe(x){return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -199,6 +206,7 @@ function paint(h,count,idx){
   const focusId=document.activeElement?.id
   const focusIndex=Array.from(el('view').querySelectorAll(controls)).indexOf(document.activeElement)
   el('view').innerHTML=h
+  drafts.restore()
   if(tab==='Dev')session(today())
   if(tab==='Gym')tickTimer()
   if(tab==='Dev')refreshEvents()
@@ -269,8 +277,7 @@ el('view').addEventListener('change',({target})=>{
   const key=today()
   if(target.id==='backupFile')return importData(target)
   if(target.id==='excycle'){
-    el('daysField').hidden=target.value==='monthly'
-    el('exdays').disabled=el('daysField').hidden
+    drafts.updateFrequency()
     return
   }
   if(profile || ['steps','runs'].includes(target.id)){
@@ -291,6 +298,7 @@ el('view').addEventListener('change',({target})=>{
         if(id==='steps'){
           el('moveProgress').textContent=stepPercent(value)+'%'
           el('stepTotal').textContent=fmt(value)
+          el('distanceLeft').textContent=stepGap(value)
           el('ring').style.setProperty('--percentage',stepPercent(value)+'%')
         }
         el('trend').innerHTML=trend()
@@ -300,22 +308,14 @@ el('view').addEventListener('change',({target})=>{
   }else if(habit){
     const before=growth()
     const checked=target.checked
-    const draft = tab==='Dev' ? new FormData(el('practice')) : null
     if(commit({...state,checks:{...state.checks,[key+'-'+habit]:checked}}) && checked){
       if(!before.night && growth().night)notify('Night sky unlocked · Open Pip’s wardrobe')
       else if(!before.earned.has(habit))notify(journey.outfits[pages.indexOf(habit)]+' unlocked · Tap Pip’s level')
       const row=document.querySelector('.action.habit-'+pages.indexOf(habit))
       motion.play(row?.querySelector('.badge'),[{transform:'none'},{transform:'translateY(-5px) rotate(-6deg)'},{transform:'none'}],360)
     }
-    if(draft){
-      el('practice').elements.note.value=draft.get('note')
-      el('practice').elements.minutes.value=draft.get('minutes')
-    }
   }else if(position!==undefined){
-    const indices=new Set(state.workouts?.[key]||[])
-    if(target.checked)indices.add(Number(position))
-    else indices.delete(Number(position))
-    commit({...state,workouts:{...state.workouts,[key]:[...indices]}})
+    commit(coach.logExercise(state,key,liftsFor(dayIndex()).length,Number(position),target.checked))
   }
 })
 
@@ -324,7 +324,7 @@ el('view').addEventListener('submit',event=>{
   const form=event.target
   if(form.id==='practice'){
     const entry={note:form.elements.note.value.trim(),minutes:Number(form.elements.minutes.value)}
-    if(commit({...state,practice:{...state.practice,[today()]:entry}}))notify('Practice saved')
+    if(submitDraft('practice',{...state,practice:{...state.practice,[today()]:entry}}))notify('Practice saved')
   }
   if(form.id==='expense'){
     const expense={
@@ -337,7 +337,7 @@ el('view').addEventListener('submit',event=>{
       el('exname').reportValidity()
       return
     }
-    if(commit({...state,expenses:[...state.expenses,expense]})){
+    if(submitDraft('expense',{...state,expenses:[...state.expenses,expense]})){
       el('addCost').focus({preventScroll:true})
       notify('Expense added')
     }

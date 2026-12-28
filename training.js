@@ -10,7 +10,9 @@ function gymHistory(){
     const date=new Date(key+'T12:00:00')
     const lifts=liftsFor((date.getDay()+6)%7)
     const names=lifts.filter((_,i)=>items.includes(i)).map(lift=>lift.split(' · ')[0])
-    return `<details><summary>${shortDate.format(date)} · ${names.length} / ${lifts.length} ${icon(7)}</summary>${names.join(', ')}</details>`
+    const target=state.workoutPlans?.[key]?.ids.length
+    const result=target?names.length+' / '+target:names.length+' completed'
+    return `<details class="pastWorkout"><summary>${shortDate.format(date)} · ${result} ${icon(7)}</summary>${names.join(', ')}</details>`
   }).join('')||'<p class="caption">Check off an exercise to start your history.</p>'}</section>`
 }
 

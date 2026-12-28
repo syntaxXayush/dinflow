@@ -1,17 +1,18 @@
 'use strict'
 
 function sessionItems(idx){
-  return coach.session(state.profile.goal,state.profile.session||'auto',liftsFor(idx))
+  const lifts=liftsFor(idx)
+  return coach.workout(state,today(),lifts.length).ids.map(id=>({id,title:lifts[id]}))
 }
 function suggestion(){
-  const {habit,steps,logged}=coach.next(state)
+  const {habit,steps,practiced}=coach.next(state)
   const idx=dayIndex()
-  const remaining=sessionItems(idx).filter((_,i)=>!state.workouts?.[today()]?.includes(i))
+  const remaining=sessionItems(idx).filter(({id})=>!state.workouts?.[today()]?.includes(id))
   const next={
-    Gym:remaining.length?'Next up, '+remaining[0].split(' · ')[0].toLowerCase()+'.':'Your session is logged. Tick Gym when ready.',
+    Gym:remaining.length?'Next up, '+remaining[0].title.split(' · ')[0].toLowerCase()+'.':'Your session is logged. Tick Gym when ready.',
     Move:steps?fmt(steps)+' steps to your goal.':'Step target reached. Ready to tick Move?',
     Food:mealFor(idx).n+' is on your menu.',
-    Dev:logged?logged+' minutes logged. Tick Dev when ready.':'Pick a problem or work on your project.'
+    Dev:practiced?coach.codingSummary(state,today())+'. Tick Dev when ready.':'Pick a problem or work on your project.'
   }
   return {habit,text:next[habit]||'All four done. Enjoy the rest of your day!'}
 }
@@ -104,5 +105,17 @@ document.addEventListener('click',e=>{
   if(b.id==='dailyReminder')reminderSheet()
 })
 document.addEventListener('change',e=>{
-  if(e.target.id==='length')commit({...state,profile:{...state.profile,session:e.target.value}})
+  if(e.target.id==='length'){
+    const mode=e.target.value,key=today()
+    const next={...state,profile:{...state.profile,session:mode}}
+    if(state.workouts?.[key]?.length){
+      const plan=coach.workout(state,key,liftsFor(dayIndex()).length,mode)
+      next.workoutPlans={...state.workoutPlans,[key]:plan}
+      if(mode==='short' && plan.ids.length>2)notify('Keeping all completed exercises in this session.')
+    }else if(state.workoutPlans?.[key]){
+      next.workoutPlans={...state.workoutPlans}
+      delete next.workoutPlans[key]
+    }
+    commit(next)
+  }
 })
