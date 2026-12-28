@@ -15,6 +15,7 @@ const server = http.createServer((req,res)=>{
     res.writeHead(404)
     return res.end()
   }
+  res.setHeader('Cache-Control','no-store')
   res.setHeader('Content-Type',type)
   fs.createReadStream(file).pipe(res)
 })
@@ -110,7 +111,14 @@ async function exercise(browser,width,reducedMotion){
   await page.locator('[data-profile="name"]').blur()
   await open('Today')
   assert.match(await page.locator('#title').textContent(),/Test!/)
-  await context.setOffline(true)
+  if(engine==='webkit'){
+    // The WebKit driver can reject navigation before dispatching a fetch
+    // event in emulated offline mode. Remove the origin server instead.
+    await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
+    server.close()
+    server.closeAllConnections()
+    assert.equal(server.listening,false)
+  }else await context.setOffline(true)
   await page.reload()
   await page.locator('.totals').waitFor()
   assert.match(await page.locator('.totals').textContent(),/5\/28/)
@@ -140,12 +148,13 @@ async function main(){
     safari = await webkit.launch()
     const runs = await Promise.allSettled([
       exercise(browser,1280,'no-preference'),exercise(browser,390,'no-preference'),
-      exercise(browser,320,'reduce'),exercise(safari,390,'no-preference')
+      exercise(browser,320,'reduce')
     ])
     const failures=runs.filter(run=>run.status==='rejected')
     if(failures.length) throw new AggregateError(failures.map(run=>run.reason),'Browser checks failed')
+    await exercise(safari,390,'no-preference')
   }finally{
-    server.close()
+    if(server.listening)server.close()
     await safari?.close()
     await browser.close()
   }
