@@ -11,33 +11,42 @@
   <a href="#inside-the-app"><b>Inside the app</b></a>
 </p>
 
+## Dinflow 2.0
+
 **Dinflow is an offline-first daily planner for workouts, movement, meals and coding.** Check off a habit, review your week or plan your monthly budget. Everything runs in your browser, with no account or API key.
 
 On your phone, the bottom bar switches between Today and the four habits. Tap the wallet at the top for Money, or the person icon for Profile. Use **Quick log** to enter steps, a run and several check-ins at once. Tap a card to open its tools, or use the circle to mark it complete.
 
+Choose **Set up my day** to tell Pip your name, fitness goal, step target, diet and savings goal. You can skip setup and come back to it in Profile.
+
+<p align="center">
+  <img src="art/desktop.webp" width="72%" alt="Desktop dashboard showing the four habit cards and weekly review side by side">
+  <img src="art/mobile.webp" width="24%" alt="Phone dashboard with a bottom navigation bar and the four check-ins">
+</p>
+
 ## Meet Pip
 
-Tap Pip, the pink mini robot, for a tip about your current screen. Look for a different badge in each section. Complete all four goals and return to **Today** to see Pip’s gold star.
+Tap Pip for a tip. Open **Pip · Lv** on Today to pick a look. Each habit unlocks its matching outfit the first time you tick it. Every four check-ins adds a level. Seven unlock the night sky. Editing your history updates your rewards, so ticking the same habit twice never earns extra credit. Complete all four today to see the gold star.
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="art/gym.svg" width="144" alt="Pip with a dumbbell badge"><br><b>Gym</b></td>
-    <td align="center" width="25%"><img src="art/move.svg" width="144" alt="Pip with a lightning bolt"><br><b>Move</b></td>
-    <td align="center" width="25%"><img src="art/food.svg" width="144" alt="Pip with a steaming bowl"><br><b>Food</b></td>
-    <td align="center" width="25%"><img src="art/dev.svg" width="144" alt="Pip with a coding badge"><br><b>Dev</b></td>
+    <td align="center" width="25%"><img src="art/power.webp" width="148" alt="Pip lifting purple dumbbells"><br><b>Power</b> · Gym</td>
+    <td align="center" width="25%"><img src="art/sprint.webp" width="148" alt="Pip running in blue trainers"><br><b>Sprint</b> · Move</td>
+    <td align="center" width="25%"><img src="art/chef.webp" width="148" alt="Pip holding a warm bowl"><br><b>Chef</b> · Food</td>
+    <td align="center" width="25%"><img src="art/hacker.webp" width="148" alt="Pip at a laptop wearing headphones"><br><b>Hacker</b> · Dev</td>
   </tr>
 </table>
 
 | Check-in | Try it today |
 | --- | --- |
-| **Gym** | Check off individual exercises in the Push / Pull / Legs rotation. Sunday is for recovery. |
-| **Move** | Enter steps and running distance, see the last seven days, and set your daily target in Profile. |
-| **Food** | Choose a vegetarian or non-vegetarian menu. Enter `paneer, onion` to find a matching recipe. |
-| **Dev** | Save a daily note and time spent coding. LeetCode, GitHub and personal projects count toward one daily tick. |
+| **Gym** | Tap play beside an exercise. Drag through the movement, log exercises and start a 30–120 second rest timer. See your last seven logged sessions. |
+| **Move** | Track daily steps and run distance. Switch the seven-day graph between steps and kilometres. Tap a bar to edit a day. |
+| **Food** | Search by ingredient or choose a dish for each weekday. Vegetarian and non-vegetarian plans are saved independently. |
+| **Dev** | Log a daily note and time spent coding. Select a square on the 14-week calendar to see minutes and notes. Tick Dev to count the day toward your streak. |
 
 ## Review your week
 
-Open **Today → Weekly review** to see the last seven days of Gym, Move, Food and Dev check-ins, plus your total steps and running distance. Use the arrows to browse all 14 weeks. Each column represents one day.
+Open **Today → Weekly review** to see the last seven days of Gym, Move, Food and Dev check-ins, plus your total steps and running distance. Swipe sideways or use the arrows to browse all 14 weeks. Each column represents one day.
 
 Missed a check-in? Select the day, tick the habits you completed, adjust steps or kilometres and choose **Save day**. Recording steps or a run leaves the Move tick up to you. **Cancel** discards your edits. Expand **14-week activity charts** for streaks and the longer view.
 
@@ -45,7 +54,7 @@ Missed a check-in? Select the day, tick the habits you completed, adjust steps o
 
 ### A budget alongside your habits
 
-Enter your monthly take-home pay in **Profile**. In **Money**, add a ₹20 metro fare and a ₹50 bike ride for 22 workdays. Dinflow totals **₹1,540** in monthly commuting costs and shows what's left alongside a 50/30/20 reference budget. Use **Undo** to restore an expense just removed.
+Enter your monthly take-home pay in **Profile**. In **Money**, add a ₹20 metro fare and a ₹50 bike ride for 22 workdays. Dinflow totals **₹1,540** in monthly commuting costs and shows what's left alongside a 50/30/20 reference budget. Select a category to see its share of costs. Set a monthly savings goal to compare with your projected surplus. Use **Undo** to restore an expense just removed.
 
 <br clear="right">
 
@@ -66,6 +75,10 @@ python -m http.server 5173 --bind 127.0.0.1
 ```
 
 Open [localhost:5173](http://localhost:5173). On Windows you can substitute `py` for `python`.
+
+## Install on Android
+
+Open [Dinflow](https://syntaxxayush.github.io/dinflow/) in Chrome, open the menu and choose **Add to Home screen**. Choose **Install** if offered. Open the app online and wait for **Offline ready**.
 
 ## Install on iPhone
 
@@ -90,6 +103,9 @@ After a release, open Dinflow online. Save unfinished forms and tap **Update now
 | --- | --- |
 | [app.js](app.js) | Renders the planner, records check-ins and handles tips and celebrations. |
 | [screens.js](screens.js) | Builds habit cards, weekly review, the four habit tools, Money and Profile. |
+| [studio.js](studio.js) and [studio.css](studio.css) | Render the wardrobe, setup sheet, calendar, meal planner and interactive charts. |
+| [journey.js](journey.js) | Calculates levels, menu selections, spending categories and remaining rest time. |
+| [training.js](training.js) | Drives the exercise diagrams, session history and rest timer. |
 | [planner.js](planner.js) | Matches ingredients, chooses greetings and totals expenses to the paise. |
 | [activity.js](activity.js) | Calculates weekly totals and streaks and applies edits to a single local date. |
 | [pip.js](pip.js) and [pip.css](pip.css) | Compose the same robot, badges and orbit for the planner and README. |
@@ -109,7 +125,7 @@ node --test
 node render-art.cjs --check
 ```
 
-After editing Pip’s scene, run `node render-art.cjs` to regenerate the six self-contained illustrations. The app loads `pip.webp`. The README uses a PNG copy in `art/pip.png` so SVG renderers can display the robot without external requests.
+After editing Pip’s scene, run `node render-art.cjs` to regenerate the six self-contained illustrations. The app loads `pip.webp` and `poses.webp`. The four outfit images in `art/` are exported separately for GitHub. The README uses a PNG copy in `art/pip.png` so SVG renderers can display the robot without external requests.
 
 For the optional browser checks, install Playwright locally. The tests start their own loopback server, use temporary browser contexts and check navigation, motion controls, check-ins and offline reloads in Chromium at 1280, 390 and 320 pixels and WebKit at 390 pixels. These are simulated viewports. For a release, also test installation, updates and offline use on a physical phone.
 
@@ -124,6 +140,6 @@ The locally bundled [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaS
 <details>
 <summary><b>What is manual in this version?</b></summary>
 
-Steps, gym sessions and developer check-ins are self-reported. There is no Apple Health, LeetCode or GitHub account sync. The kitchen helper matches ingredients to local recipes. Protein estimates are illustrative. The budget is a planning aid. Live market advice, AI chat, scheduled push reminders and exercise demos are outside this release.
+Steps, gym sessions and developer check-ins are self-reported. There is no Apple Health, LeetCode or GitHub account sync. The kitchen helper matches ingredients to local recipes. Protein estimates are illustrative. The budget is a planning aid. Dish photos are AI-generated illustrations. Exercise diagrams are simplified movement references. The timer runs in the current browser session and checks the deadline when the tab resumes. It does not send background alarms.
 
 </details>

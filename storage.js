@@ -1,6 +1,6 @@
 'use strict'
 
-const plannerData = ((activity) => {
+const plannerData = ((activity,journey) => {
   const record = x => !!x && typeof x === 'object' && !Array.isArray(x)
   const numeric = x => Number.isFinite(x) && x >= 0
   const validDay = key => /^\d{4}-\d\d-\d\d$/.test(key) &&
@@ -22,6 +22,7 @@ const plannerData = ((activity) => {
       throw Error('Invalid activity history')
     if(!Array.isArray(data.expenses) || !data.expenses.every(e=>
       record(e) && typeof e.name==='string' && numeric(e.amount) &&
+      (e.category===undefined || journey.categories.includes(e.category)) &&
       ['daily','monthly'].includes(e.cycle) && (e.cycle==='monthly' || (Number.isInteger(e.days) && e.days>=1 && e.days<=31))))
       throw Error('Invalid expenses')
     if(data.workouts!==undefined && !validLog(data.workouts,items=>
@@ -31,6 +32,12 @@ const plannerData = ((activity) => {
       record(entry) && typeof entry.note==='string' && entry.note.length<=240 &&
       Number.isInteger(entry.minutes) && entry.minutes>=0 && entry.minutes<=1440))
       throw Error('Invalid coding history')
+    if((p.savings!==undefined && !numeric(p.savings)) ||
+      (p.outfit!==undefined && !journey.outfits.includes(p.outfit)) ||
+      (p.night!==undefined && typeof p.night!=='boolean') ||
+      (p.ready!==undefined && typeof p.ready!=='boolean') ||
+      (data.menus!==undefined && !journey.validMenus(data.menus)))
+      throw Error('Invalid preferences or meal plan')
     return data
   }
 
@@ -54,5 +61,6 @@ const plannerData = ((activity) => {
     return {get value(){return current},get damaged(){return damaged},backup:()=>damaged?raw:JSON.stringify(current,null,2),commit}
   }
   return {parse,open}
-})(typeof module === 'undefined' ? activity : require('./activity.js'))
+})(typeof module === 'undefined' ? activity : require('./activity.js'),
+  typeof module === 'undefined' ? journey : require('./journey.js'))
 if(typeof module!=='undefined') module.exports = plannerData

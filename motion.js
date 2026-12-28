@@ -48,6 +48,7 @@ function createMotion(reduced, initialPause, root, trigger){
     if(still()) return
     stop()
     play(document.getElementById('pip'),spring,620,0,'linear')
+    play(document.querySelector('#tabs [aria-current] svg'),spring,410,0,'linear')
     play(document.getElementById('title'),[{opacity:.25,transform:'translateY(6px)'},{opacity:1,transform:'none'}],270)
     document.querySelectorAll('#view .card').forEach((node,i)=>{
       play(node,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],360,i*46)
