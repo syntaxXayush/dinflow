@@ -87,7 +87,7 @@ function rotation(list,idx){
 }
 function gymScreen(idx){
   const type=plan[idx].split(' · ')[0]
-  const items=exercise[type]||['Gentle walking','Stretching and recovery']
+  const items=liftsFor(idx)
   const checked=state.workouts?.[today()]||[]
   return `<div class="split"><section class="card">
     <div class="heading"><h2>${idx===6?'Recovery':type+' session'}</h2><span class="tag">${checked.length} / ${items.length}</span></div>
@@ -150,15 +150,16 @@ function devScreen(){
   const entry=state.practice?.[today()]||{}
   const recent=Object.entries(state.practice||{}).filter(([,item])=>item.note||item.minutes).sort(([a],[b])=>b.localeCompare(a)).slice(0,7)
   return `<div class="split"><section class="card">
-    <h2>Practice log</h2>
+    <div class="heading"><h2>Practice log</h2><span class="tag">${streakFor('Dev')}-day streak</span></div>
     <form id="practice">
       <label class="field">What did you work on?<textarea name="note" maxlength="240" rows="4" placeholder="Problem solved or feature built">${safe(entry.note||'')}</textarea></label>
       <label class="field">Minutes today<input name="minutes" type="number" inputmode="numeric" required min="0" max="1440" value="${entry.minutes||0}"></label>
       <button class="primary">Save practice</button>
     </form>
     <p class="caption">Mark Dev after coding, solving a problem or making a GitHub contribution.</p>
+    ${checkRow('Dev')}
   </section>
-  <aside>${calendar()}${historyPanel('Dev')}
+  <aside>${calendar()}
     <section class="card"><h2>Recent practice</h2>
     ${recent.map(([date,item])=>`<div class="entry"><small>${shortDate.format(new Date(date+'T12:00:00'))} · ${item.minutes} min</small>${safe(item.note)}</div>`).join('')||'<p class="caption">Your seven most recent sessions will appear here.</p>'}
     </section>
@@ -193,7 +194,7 @@ function moneyScreen(){
         <label class="field">Cost in ₹<input id="examount" required type="number" inputmode="decimal" min="0.01" step="0.01" max="1000000000"></label>
         <label class="field">Frequency<select id="excycle"><option value="daily">Per working day</option><option value="monthly">Monthly</option></select></label>
         <label class="field" id="daysField">Working days per month<input id="exdays" type="number" inputmode="numeric" min="1" max="31" value="22" required></label>
-        <button class="primary">${icon(13)} Add expense</button>
+        <button class="primary" id="addCost">${icon(13)} Add expense</button>
       </form>
     </section></div>`
 }

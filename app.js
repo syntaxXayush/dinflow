@@ -163,6 +163,10 @@ el('entry').onsubmit = event => {
 function paint(h,count,idx){
   const i=pages.indexOf(tab), changed=activePage!==tab
   const complete=count===4
+  if(changed && !undoAction){
+    clearTimeout(toastTimer)
+    el('toast').hidden=true
+  }
   scene(i,count,complete)
   document.title=(i?labels[i]:'Today')+' · Dinflow'
   document.body.dataset.page=tab
@@ -191,11 +195,15 @@ function paint(h,count,idx){
     motion.cheer(complete&&!i)
   }
   const controls='input,button,select,summary,textarea'
+  const focusId=document.activeElement?.id
   const focusIndex=Array.from(el('view').querySelectorAll(controls)).indexOf(document.activeElement)
   el('view').innerHTML=h
   if(tab==='Dev')session(today())
   if(tab==='Gym')tickTimer()
-  if(!changed && focusIndex>=0)el('view').querySelectorAll(controls)[focusIndex]?.focus({preventScroll:true})
+  if(!changed && focusIndex>=0){
+    const replacement=focusId && el(focusId) || el('view').querySelectorAll(controls)[focusIndex]
+    replacement?.focus({preventScroll:true})
+  }
   if(changed) motion.enter()
   if(count>previousCount)motion.cheer(complete)
   activePage=tab
@@ -323,7 +331,10 @@ el('view').addEventListener('submit',event=>{
       el('exname').reportValidity()
       return
     }
-    if(commit({...state,expenses:[...state.expenses,expense]}))notify('Expense added')
+    if(commit({...state,expenses:[...state.expenses,expense]})){
+      el('addCost').focus({preventScroll:true})
+      notify('Expense added')
+    }
   }
 })
 function removeExpense(i){

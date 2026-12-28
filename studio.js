@@ -115,12 +115,12 @@ function calendar(){
     if(checked)days++
     const intensity=time>=60?4:time>=30?3:time?2:checked?1:0
     const label=shortDate.format(date)+' · '+time+' min · '+(checked?'Checked in':'No tick')
-    return `<button class="c${intensity}" data-contribution="${key}" title="${label}" aria-label="${label}" aria-pressed="${i===97}"></button>`
+    return `<button class="c${intensity}" tabindex="${i===97?0:-1}" data-contribution="${key}" title="${label}" aria-label="${label}" aria-pressed="${i===97}"></button>`
   }).join('')
   return `<section class="card"><h2>Code calendar</h2>
     <p>${fmt(minutes)} min · ${days} check-ins in 14 weeks</p>
     <div class="contributions">${tiles}</div>
-    <small>Tick only · 1–29 · 30–59 · 60+ minutes</small>
+    <small class="legend"><i class="c1"></i>Tick only <i class="c2"></i>1–29 <i class="c3"></i>30–59 <i class="c4"></i>60+ min</small>
     <p id="session" role="status"></p></section>`
 }
 function session(key){
@@ -161,7 +161,11 @@ document.addEventListener('change',({target})=>{
     week[+target.dataset.meal]=target.selectedIndex
     if(commit({...state,menus:{...state.menus,[diet]:week}}))notify('Menu saved')
   }
-  if(target.id==='savings' && target.reportValidity()){
+  if(target.id==='savings'){
+    if(!target.reportValidity()){
+      target.value=state.profile.savings||0
+      return
+    }
     if(commit({...state,profile:{...state.profile,savings:+target.value}},false)){
       el('projection').innerHTML=projection(+target.value,planner.budget(state.profile.income,state.expenses).left)
     }
@@ -182,7 +186,10 @@ document.addEventListener('click',event=>{
     document.querySelector(`[data-metric="${metric}"]`).focus({preventScroll:true})
   }
   if(d.contribution){
-    document.querySelector('.contributions [aria-pressed=true]').setAttribute('aria-pressed','false')
+    const current=document.querySelector('.contributions [aria-pressed=true]')
+    current.tabIndex=-1
+    current.setAttribute('aria-pressed','false')
+    b.tabIndex=0
     b.setAttribute('aria-pressed','true')
     session(d.contribution)
   }
@@ -196,6 +203,19 @@ document.addEventListener('click',event=>{
     el('shareText').textContent=on?row.name+' · '+pct+'% of monthly costs':'All categories · '+money(spent)
     motion.play(el('share'),[{transform:'scale(.8)'},{transform:'none'}],240)
   }
+})
+
+// Match the calendar's column-major order without adding 98 tab stops.
+document.addEventListener('keydown',event=>{
+  if(!event.target.dataset?.contribution)return
+  const tiles=Array.from(document.querySelectorAll('[data-contribution]'))
+  const index=tiles.indexOf(event.target)
+  const step={ArrowUp:-1,ArrowDown:1,ArrowLeft:-7,ArrowRight:7,Home:-index,End:tiles.length-1-index}[event.key]
+  if(step===undefined)return
+  event.preventDefault()
+  const next=tiles[index+step]
+  next?.focus()
+  next?.click()
 })
 
 // A downward drag starts only on a handle, leaving form scrolling intact.
