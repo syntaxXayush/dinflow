@@ -229,7 +229,7 @@ function profileScreen(){
         <button class="row setting" id="dailyReminder">Daily reminder ${icon(7)}</button>
         <div id="account"></div></section>
       <section class="card"><h2>Backups</h2>
-        <p>Records stay in this browser. Export a backup before switching devices or clearing site data.</p>
+        <p>Records save locally by default. Export a backup before switching devices or clearing site data.</p>
         <div class="buttons"><button class="primary" id="export">Export backup</button>
           <button class="secondary" id="import">Import backup</button></div>
         <input type="file" id="backupFile" accept=".json,application/json" hidden>

@@ -2,7 +2,6 @@
 
 // Hosted builds explicitly opt in. Pages never probes for a server.
 const hosted=!!document.querySelector('meta[name="dinflow-server"]')
-let accountInfo=null
 async function api(path,body){
   const response=await fetch('/api/'+path,{
     method:body?'POST':'GET',cache:'no-store',credentials:'same-origin',
@@ -24,7 +23,6 @@ async function accountStatus(){
   node.textContent='Checking account…'
   try{
     const info=await api('account')
-    accountInfo=info
     node.innerHTML=info.login?`<p>Signed in as <b>${safe(info.login)}</b></p>
       <button id="sync" class="textButton">Sync & backups ${icon(7)}</button>
       <button id="logout" class="textButton">Sign out</button>`:
@@ -111,7 +109,6 @@ document.addEventListener('click',async e=>{
   if(b.id==='logout'){
     try{
       await api('logout',{})
-      accountInfo=null
       accountStatus()
       notify('Signed out. Local records remain on this device.')
     }catch{notify('Sign out failed. Reconnect and try again.')}

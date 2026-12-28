@@ -3,6 +3,7 @@ body{background:radial-gradient(ellipse at 82% 0,color-mix(in srgb,var(--wash) 5
 .hero{box-shadow:0 8px 32px #683d900a,inset 0 0 0 1px #fff2}
 #heroActions #guide{background:#38275e;color:white;border-color:transparent}
 #heroActions #guide:after{content:'↗';font-size:1.12em}
+.eyes{stroke:#53245d;stroke-linecap:round;stroke-width:3.6;fill:none;filter:drop-shadow(0 1px 1px #fff)}
 #reaction{position:absolute;z-index:2;top:8%;right:68%;background:#fff;color:#742b8e;box-shadow:0 5px 15px #5c297524;font-weight:800;padding:9px 13px;border-radius:18px 18px 3px 18px;white-space:nowrap;pointer-events:none}
 .passport,.ribbon{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 22px;border-radius:22px;background:linear-gradient(115deg,#322751,#4a3977 60%,#6850a2);color:#fff}
 .passport{position:relative;text-align:left;width:100%;margin-top:16px;box-shadow:0 8px 22px #3327590d;overflow:hidden}

@@ -8,7 +8,7 @@ function suggestion(){
   const idx=dayIndex()
   const remaining=sessionItems(idx).filter((_,i)=>!state.workouts?.[today()]?.includes(i))
   const next={
-    Gym:remaining.length?'Start with '+remaining[0].split(' · ')[0].toLowerCase()+'.':'Your session is logged. Tick Gym when ready.',
+    Gym:remaining.length?'Next up, '+remaining[0].split(' · ')[0].toLowerCase()+'.':'Your session is logged. Tick Gym when ready.',
     Move:steps?fmt(steps)+' steps to your goal.':'Step target reached. Ready to tick Move?',
     Food:mealFor(idx).n+' is on your menu.',
     Dev:logged?logged+' minutes logged. Tick Dev when ready.':'Pick a problem or work on your project.'
@@ -60,7 +60,7 @@ function guide(){
   showSheet('Pip’s daily guide',`<div class="ribbon"><div><small>${habit?'Up next · '+habit:'Day complete'}</small>
     <b>${text}</b></div>${i>0?poseArt(i):'<img height="88" alt="" src="./pip.webp">'}</div>
     ${habit?`<button class="primary" id="nextHabit">Open ${habit} ${icon(7)}</button>`:''}
-    <p>This week you’ve logged ${r.weekly} check-ins over ${r.active} active day${r.active===1?'':'s'}. Your longest run is ${r.best} day${r.best===1?'':'s'}.</p>
+    <p>${r.weekly?`${r.weekly} check-in${r.weekly===1?'':'s'} this week. Your longest run is ${r.best} day${r.best===1?'':'s'}.`:'Choose a habit and tick it when you’re done. Your first check-in earns 10 XP and a new look for Pip.'}</p>
     ${passport()}
     <button class="row setting" id="looks">Pip’s wardrobe ${icon(7)}</button>
     <button class="row setting" id="remind">Daily reminder ${icon(7)}</button>
@@ -74,6 +74,15 @@ let reactionTimeout
 function reactPip(count){
   clearTimeout(reactionTimeout)
   const bubble=el('reaction')
+  const actor=el('pip').querySelector('.hoverbot')
+  if(actor){
+    const face=document.createElementNS('http://www.w3.org/2000/svg','path')
+    face.setAttribute('d',count===0?'M106 110h10m18 3q5-10 10 0':count===4?'M106 110l5 5 5-5a3 3 0 0 0-5-3 3 3 0 0 0-5 3M134 110l5 5 5-5a3 3 0 0 0-5-3 3 3 0 0 0-5 3':'M106 112q5-10 10 0m18 0q5-10 10 0')
+    face.setAttribute('class','eyes')
+    actor.querySelector('.eyes')?.remove()
+    actor.appendChild(face)
+    setTimeout(()=>face.remove(),2100)
+  }
   bubble.hidden=false
   bubble.textContent=['♥','+10 XP','Halfway!','One left!','★ Perfect!'][count]
   motion.play(bubble,[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1.07)'},{transform:'none'}],350)

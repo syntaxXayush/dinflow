@@ -42,15 +42,6 @@ async function exercise(browser,width,reducedMotion){
       await image.decode()
     }
   })
-  async function preview(id){
-    if(engine!=='chromium'||width===320)return
-    await page.waitForTimeout(800)
-    const snap=await page.screenshot({type:'jpeg',quality:80,fullPage:id===1280})
-    console.log('::group::Review '+id)
-    for(const chunk of snap.toString('base64').match(/.{1,4096}/g))console.log('preview-'+id+' '+chunk)
-    console.log('::endgroup::')
-  }
-  await preview(width)
   const pause = page.locator('#motion')
   if(reducedMotion==='reduce'){
     assert.ok(await pause.isHidden())
@@ -84,9 +75,7 @@ async function exercise(browser,width,reducedMotion){
   await page.locator('#setup button').click()
   assert.match(await page.locator('#title').textContent(),/Asha!/)
   await page.locator('#guide').click()
-  if(width===390)await preview(430)
   await page.locator('#inside [data-passport]').click()
-  if(width===390)await preview(960)
   await page.locator('#questChoice').selectOption({index:1})
   assert.equal(await page.locator('.medal').count(),5)
   await page.locator('#closeSheet').click()
@@ -209,6 +198,65 @@ async function exercise(browser,width,reducedMotion){
   console.log('Passed at',width,reducedMotion,engine)
 }
 
+async function hostedChecks(browser,port){
+  const {createHost}=require('./server.cjs')
+  const origin='http://127.0.0.1:'+port
+  const config={ORIGIN:origin,GITHUB_CLIENT_ID:'client',GITHUB_CLIENT_SECRET:'secret',GITHUB_USER_IDS:'1',
+    DB_PATH:':memory:',OPENAI_API_KEY:'mock'}
+  const host=createHost(config,async url=>{
+    const fixtures={
+      'https://github.com/login/oauth/access_token':{access_token:'mock'},
+      'https://api.github.com/user':{id:1,login:'tester'},
+      'https://api.openai.com/v1/responses':{output:[{content:[{type:'output_text',text:'Choose one small task.'}]}]}
+    }
+    return {ok:!!fixtures[url],json:async()=>fixtures[url]}
+  })
+  await new Promise(resolve=>host.listen(port,'127.0.0.1',resolve))
+  const context=await browser.newContext({viewport:{width:390,height:850},reducedMotion:'reduce'})
+  try{
+    const page=await context.newPage()
+    page.setDefaultTimeout(9000)
+    page.on('dialog',d=>d.accept())
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    await page.goto(origin+'/#profile')
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+    await page.locator('#account a').waitFor()
+    // Use the browser cookie jar and a mock provider. No GitHub login leaves loopback.
+    const entry=await context.request.get(origin+'/api/login',{maxRedirects:0})
+    const state=new URL(entry.headers().location).searchParams.get('state')
+    await page.goto(origin+'/api/callback?state='+state+'&code=example')
+    await page.locator('#sync').waitFor()
+    const name=page.locator('[data-profile="name"]')
+    await name.fill('One')
+    await name.blur()
+    await page.locator('#sync').click()
+    await page.locator('#upload').click()
+    await page.locator('[data-version]').waitFor()
+    await page.locator('#closeSheet').click()
+    await name.fill('Two')
+    await name.blur()
+    await page.locator('#sync').click()
+    await page.locator('[data-version]').click()
+    await page.locator('#sheet').waitFor({state:'hidden'})
+    assert.equal(await name.inputValue(),'One')
+    await page.locator('#brand').click()
+    await page.locator('#guide').click()
+    await page.locator('#askAI').click()
+    await page.getByText('Choose one small task.').waitFor()
+    await page.locator('#closeSheet').click()
+    await page.locator('nav [data-page="Profile"]').click()
+    await page.locator('#logout').click()
+    await page.locator('#account a').waitFor()
+    assert.deepEqual(errors,[])
+    console.log('Passed hosted sign-in, version restore, AI and logout with mock providers')
+  }finally{
+    await context.close()
+    host.close()
+    host.closeAllConnections()
+  }
+}
+
 async function main(){
   const browser = await chromium.launch()
   let safari
@@ -221,7 +269,9 @@ async function main(){
     ])
     const failures=runs.filter(run=>run.status==='rejected')
     if(failures.length) throw new AggregateError(failures.map(run=>run.reason),'Browser checks failed')
+    const port=server.address().port
     await exercise(safari,390,'no-preference')
+    await hostedChecks(browser,port)
   }finally{
     if(server.listening)server.close()
     await safari?.close()
