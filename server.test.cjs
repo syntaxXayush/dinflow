@@ -59,7 +59,7 @@ test('host handles login, isolated versions, conflict detection and limited AI i
     return result.cookie
   }
   assert.match((await request('/')).body,/dinflow-server/)
-  assert.match((await request('/sw.js')).body,/dinflow-v9/)
+  assert.match((await request('/sw.js')).body,/dinflow-v10/)
   assert.equal((await request('/server.cjs')).status,401)
   assert.equal((await request('/api/versions')).status,401)
   const first=await login()

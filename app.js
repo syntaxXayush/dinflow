@@ -66,9 +66,9 @@ function hist(habit){
   const streak = activity.streak(state.checks,habit,now)
   return out+`</div><p class="caption">${streak}-day current streak · 14-week activity chart</p>`
 }
-const pages = ['Today','Gym','Move','Food','Dev','Money','Profile']
+const pages = ['Today','Gym','Move','Food','Dev','Money','Profile','Moments','Journey','Health','Wrapped']
 const hues = ['#ffacd9','#ff9a69','#7bdafa','#ffda7e','#c5a6ff','#74efbf','#ffadce']
-const labels = ['','Training','Movement','Kitchen','Code practice','Monthly budget','Your profile']
+const labels = ['','Training','Movement','Kitchen','Code practice','Monthly budget','Your profile','Moments','Journey','Health','Wrapped']
 const icons = [
  'M3 10 12 3l9 7v10h-6v-7H9v7H3Z',
  'M2 10v4m3-7v10m3-12v14m8-14v14m3-12v10m3-7v4M8 12h8',
@@ -187,6 +187,7 @@ function paint(h,count,idx){
   scene(i,count,complete)
   document.title=(i?labels[i]:'Today')+' · Dinflow'
   document.body.dataset.page=tab
+  document.body.classList.toggle('lifeMode',i>=7)
   if(!activePage){
     const navButton=(name,j)=>`<button data-page="${name}" aria-label="${name}" class="link link${j}" title="${name}">${icon(j)}<span>${name}</span></button>`
     el('tabs').innerHTML=`<div class="dock">${pages.slice(0,5).map(navButton).join('')}</div>${navButton('Money',5)}${navButton('Profile',6)}`
@@ -201,11 +202,11 @@ function paint(h,count,idx){
   const greeting=planner.greeting(new Date().getHours())+(name?', '+name:'')+'!'
   el('title').textContent=labels[i]||greeting
   el('date').innerHTML=icon(12)+new Date().toLocaleDateString('en-IN',{weekday:'long',month:'short',day:'numeric'})
-  const hints=[complete?'All four done. Nice work!':!el('guide').hidden?'Up next · '+suggestion().habit:'Four goals for today',plan[idx],fmt(state.profile.stepsGoal)+' steps a day',state.profile.diet+' recipes','LeetCode, GitHub or your own project',money(state.profile.income)+' take-home pay','Goals, appearance and backups']
+  const hints=[complete?'All four done. Nice work!':!el('guide').hidden?'Up next · '+suggestion().habit:'Four goals for today',plan[idx],fmt(state.profile.stepsGoal)+' steps a day',state.profile.diet+' recipes','LeetCode, GitHub or your own project',money(state.profile.income)+' take-home pay','Goals, appearance and backups','Your daily memory wall','A timeline of your places','Daily totals from your iPhone','A month with Pip']
   clearTimeout(resetTip)
   el('hint').textContent=hints[i]
   el('pip').onclick=()=>{
-    const tips=['Missed a day? Select it in Weekly review.','Tick for recovery on Sunday, too.','Change your goal in Profile.','Separate ingredients with commas.','Save a note for your next session.','Add your commute as a daily cost.','Export a backup before switching devices.']
+    const tips=['Missed a day? Select it in Weekly review.','Tick for recovery on Sunday, too.','Change your goal in Profile.','Separate ingredients with commas.','Save a note for your next session.','Add your commute as a daily cost.','Export a backup before switching devices.','What made you smile today?','Choose any date to revisit a walk.','Import one daily total to avoid duplicates.','Tap the date to explore another month.']
     el('hint').textContent=complete&&!i?'Pip gives you a gold star!':tips[i]
     clearTimeout(resetTip)
     resetTip=setTimeout(()=>el('hint').textContent=hints[i],3500)
@@ -217,6 +218,7 @@ function paint(h,count,idx){
   const focusIndex=Array.from(el('view').querySelectorAll(controls)).indexOf(document.activeElement)
   el('view').innerHTML=h
   drafts.restore()
+  lifeView.mount()
   if(tab==='Dev')session(today())
   if(tab==='Gym')tickTimer()
   if(tab==='Dev')refreshEvents()
