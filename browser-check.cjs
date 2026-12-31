@@ -42,15 +42,6 @@ async function exercise(browser,width,reducedMotion){
       await image.decode()
     }
   })
-  async function captureLife(name,fullPage=false){
-    if((width!==390&&name!=='Desktop')||engine!=='chromium')return
-    await page.evaluate(()=>window.scrollTo(0,0))
-    await page.waitForTimeout(820)
-    const data=await page.screenshot({type:'jpeg',quality:90,animations:'disabled',fullPage})
-    for(const block of data.toString('base64').match(/.{1,6000}/g))console.log('preview-'+name,block)
-  }
-  if(width===1280)await captureLife('Desktop',true)
-  else await captureLife('Today')
   const pause = page.locator('#motion')
   if(reducedMotion==='reduce'){
     assert.ok(await pause.isHidden())
@@ -246,7 +237,6 @@ async function exercise(browser,width,reducedMotion){
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflow at '+width)
   }
   await lifePage('Moments')
-  await captureLife('Moments')
   await page.locator('#photoFile').setInputFiles('icon-192.png')
   await page.locator('#memoryPreview').waitFor()
   await page.locator('[name="thought"]').fill('An evening walk by the lake.')
@@ -259,7 +249,6 @@ async function exercise(browser,width,reducedMotion){
   await page.locator('.memory').click()
   assert.equal(await page.locator('[name="thought"]').inputValue(),'An evening walk by the lake.')
   await lifePage('Journey')
-  await captureLife('Journey')
   await page.locator('#addVisit').click()
   await page.locator('[name="place"]').fill('Lakeside park')
   await page.locator('[name="arrival"]').fill('08:00')
@@ -289,10 +278,29 @@ async function exercise(browser,width,reducedMotion){
     assert.equal(await page.locator('.mapPin').count(),1)
     assert.equal(await page.locator('#routeMap img').count(),0)
     await page.locator('[data-zoom="1"]').click()
+    if(reducedMotion==='reduce')assert.ok(await page.locator('#replayRoute').isHidden())
+    else await page.locator('#replayRoute').click()
+    // Keep tests offline from third parties, even when exercising the opt-in map.
+    await page.route('https://tile.openstreetmap.org/**',route=>route.fulfill({path:'icon-192.png',contentType:'image/png'}))
+    page.once('dialog',d=>d.accept())
+    await page.locator('#tiles').click()
+    await page.locator('#routeMap img').first().waitFor()
+    assert.match(await page.locator('#routeMap a').textContent(),/OpenStreetMap/)
+    await page.locator('#tiles').click()
+    assert.equal(await page.locator('#routeMap img').count(),0)
   }
-  await captureLife('Map')
   await lifePage('Health')
-  await captureLife('Health')
+  if(engine==='chromium'){
+    await page.evaluate(()=>{
+      Object.defineProperty(navigator,'clipboard',{configurable:true,value:{readText:async()=>'5100'}})
+    })
+    await lifePage('Moments')
+    await lifePage('Health')
+    await page.locator('#pasteHealth').click()
+    await page.locator('#saveHealth').waitFor()
+    assert.match(await page.locator('#healthPreview').textContent(),/5,100/)
+    assert.equal(await page.locator('#applySteps').count(),0)
+  }
   await page.locator('#healthText').fill('{"steps":-1}')
   await page.locator('#healthForm .primary').click()
   await page.locator('#lifeError').waitFor()
@@ -302,7 +310,6 @@ async function exercise(browser,width,reducedMotion){
   await page.locator('#applySteps').waitFor()
   await lifePage('Wrapped')
   await page.locator('#story').waitFor()
-  await captureLife('Wrapped')
   await page.locator('.reel .primary').click()
   const dayOfMonth=Number((await page.locator('#lifeDate').inputValue()).slice(-2))
   assert.match(await page.locator('#story').textContent(),dayOfMonth===1?/6,200/:/13,450/)

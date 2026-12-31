@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://syntaxxayush.github.io/dinflow/"><b>Open Dinflow ↗</b></a> &nbsp; · &nbsp;
+  <a href="#life-on-your-phone"><b>Life tools</b></a> &nbsp; · &nbsp;
   <a href="#meet-pip"><b>Meet Pip</b></a> &nbsp; · &nbsp;
   <a href="#review-your-week"><b>Weekly review</b></a> &nbsp; · &nbsp;
   <a href="#run-locally"><b>Run locally</b></a> &nbsp; · &nbsp;
@@ -39,6 +40,12 @@ Choose **Set up my day** to tell Pip your name, fitness goal, step target, diet 
 
 ## Life on your phone
 
+<p align="center">
+  <img src="art/moments.webp" width="29%" alt="Write a thought, select a mood and add a photo">
+  <img src="art/journey.webp" width="29%" alt="A private map with controls to add a place or record a walk">
+  <img src="art/wrapped.webp" width="29%" alt="Pip presenting a monthly story in five cards">
+</p>
+
 Open **Today** and choose a tool below Pip. Tap the date to jump to any saved day, or choose the arrows to go back and forward. No paid membership, map token or installation package is required.
 
 | Tool | What you can do |
@@ -52,13 +59,13 @@ Open **Today** and choose a tool below Pip. Tap the date to jump to any saved da
 
 **Track walk** requests location on demand. Keep the screen on and Dinflow visible. Leaving Journey or hiding the app ends recording. Each accepted GPS point is saved locally, up to 1,500 per walk. Low-accuracy fixes and small changes are filtered, so distance and end time are estimates. Tracking needs a secure origin such as HTTPS. You can also add a named place without GPS.
 
-The private map plots your recorded paths without contacting a map service. Drag to pan, zoom with +/−, tap a timeline entry to centre a pin, or choose **Fit day**. **Show streets** requests visible tiles from [OpenStreetMap](https://www.openstreetmap.org/copyright) and reveals the approximate map area and IP address to the tile provider. This layer needs internet and is excluded from the offline app cache. Follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) when hosting your own copy.
+The private map plots your recorded paths without contacting a map service. Drag to pan, zoom with +/−, tap a timeline entry to centre a pin, or choose **Fit day**. Tap **Replay** to animate a path when motion is enabled. **Show streets** requests visible tiles from [OpenStreetMap](https://www.openstreetmap.org/copyright) and reveals the approximate map area and IP address to the tile provider. This layer needs internet and is excluded from the offline app cache. Follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) when hosting your own copy.
 
 ### Importing Apple Health steps with an iPhone Shortcut
 
 1. Sync the watch in NoiseFit. Check that NoiseFit appears in **Health → Steps → Data Sources & Access**.
 2. In Shortcuts, create **Sync Dinflow**. Add **Find Health Samples** for **Steps** with **Start Date is today** and **Source is NoiseFit**. Leave the limit off. Grant read access only as needed.
-3. Use **Get Details of Health Samples** for **Value**, then **Calculate Statistics → Sum**. Use **Copy to Clipboard** and paste the digits in **Dinflow → Health**. Check the selected day and preview the total before saving.
+3. Use **Get Details of Health Samples** for **Value**, then **Calculate Statistics → Sum**. Use **Copy to Clipboard** and tap **Dinflow → Health → Paste from Shortcut**. If the button is unavailable, paste the digits into the field. Check the selected day and preview the total before saving.
 4. Compare against NoiseFit. A source-specific sum can differ from Apple’s combined daily total. If the data is missing or differs unexpectedly, type the daily total you trust. Avoid adding the phone and watch counts together.
 
 For optional fields, paste JSON or open a UTF-8 text or JSON file up to 8 KiB. The local date defaults to the selected day. Any subset of the five numeric fields is accepted. Sleep is in hours, heart rate is in beats per minute and energy is in active kilocalories.

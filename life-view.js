@@ -110,7 +110,7 @@ const lifeView=(()=>{
     return `<div class="split lifeSplit"><section class="card">
       <div class="heading"><h2>Health import</h2><span class="tag">On device</span></div>
       <p class="caption">Paste one day from Shortcuts or enter your Apple Health step total. Review it before saving.</p>
-      <form id="healthForm"><label class="field">Steps or daily JSON<textarea id="healthText" maxlength="8192" required rows="3" placeholder='6500'></textarea></label>
+      <form id="healthForm"><div class="heading pasteRow"><label for="healthText">Steps or daily JSON</label><button type="button" class="textButton" id="pasteHealth">Paste from Shortcut</button></div><textarea id="healthText" maxlength="8192" required rows="3" placeholder='6500' spellcheck="false" autocapitalize="off"></textarea>
       <div class="buttons"><button class="primary">Preview import</button><button type="button" class="secondary" id="pickHealth">Open file</button></div>
       <input type="file" accept=".json,.txt,application/json,text/plain" hidden id="healthFile"></form>
       <div id="healthPreview" hidden></div>
@@ -149,6 +149,26 @@ const lifeView=(()=>{
         el('saveHealth').focus()
       }catch(e){error(e.message)}
     }
+    const paste=el('pasteHealth')
+    paste.hidden=!navigator.clipboard?.readText
+    paste.onclick=async()=>{
+      hide()
+      paste.disabled=true
+      try{
+        const value=await navigator.clipboard.readText()
+        if(!field.isConnected)return
+        // Avoid echoing unrelated clipboard contents into the page.
+        try{life.health(value,date(),today())}
+        catch{return error('Copy a daily step number or one day of JSON first.')}
+        field.value=value.trim()
+        el('healthForm').requestSubmit()
+      }catch{
+        if(field.isConnected){
+          error('Clipboard access unavailable. Touch and hold the field, then choose Paste.')
+          field.focus()
+        }
+      }finally{paste.disabled=false}
+    }
     el('pickHealth').onclick=()=>el('healthFile').click()
     el('healthFile').onchange=async e=>{
       const file=e.target.files[0]
@@ -157,8 +177,12 @@ const lifeView=(()=>{
       hide()
       if(file.size>8192)return error('Use a small JSON or text file for one day.')
       try{
-        field.value=await file.text()
-        if(field.isConnected)el('healthForm').requestSubmit()
+        const value=await file.text()
+        if(!field.isConnected)return
+        try{life.health(value,date(),today())}
+        catch(e){error(e.message);return}
+        field.value=value
+        el('healthForm').requestSubmit()
       }catch{error('Could not open the totals file.')}
     }
   }

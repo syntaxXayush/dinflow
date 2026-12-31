@@ -70,6 +70,8 @@ body[data-page=Wrapped]{--accent:#b09afb}
 #placeForm .movement{grid-template-columns:1fr 1fr}
 #placeForm input{min-width:0}
 #trackNote{margin-top:14px}
+.pasteRow{margin-top:10px;font-size:13px;font-weight:700;flex-wrap:wrap;row-gap:0}
+#healthText{display:block}
 #healthPreview,.shortcutGuide{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
 #healthPreview button{margin-top:12px}
 .shortcutGuide ol{padding-left:20px}
