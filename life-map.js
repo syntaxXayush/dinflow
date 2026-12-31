@@ -15,9 +15,13 @@ const lifeMap=(()=>{
     if(!box)return
     const points=visits.flatMap(v=>v.points)
     if(!points.length){
+      el('fitMap').disabled=true
+      box.style.touchAction='pan-y'
       box.innerHTML='<div class="noRoute"><span>⌖</span><b>No pins for this day</b><small>Add a place or start a walk.</small></div>'
       return
     }
+    el('fitMap').disabled=false
+    box.style.touchAction='none'
     let x0=1,x1=0,y0=1,y1=0
     const segments=visits.map(v=>v.points.map(p=>{
       const [x,y]=project(p)
@@ -29,7 +33,7 @@ const lifeMap=(()=>{
     const w=box.clientWidth,h=box.clientHeight
     let zoom=Math.min(16,Math.max(1,Math.floor(Math.log2(Math.min((w-84)/(x1-x0),(h-88)/(y1-y0))/256))))
     if(segments[selected]?.length){
-      ;[cx,cy]=segments[selected][0]
+      ;[cx,cy]=segments[selected].at(-1)
       zoom=Math.max(zoom,15)
     }
     function paint(){
@@ -79,18 +83,34 @@ const lifeMap=(()=>{
       if(b.dataset.pin!==undefined)el('visit'+b.dataset.pin)?.focus()
     }
     paint()
+    const replay=el('replayRoute')
+    replay.hidden=!segments.some(s=>s.length>1)
+    replay.onclick=()=>{
+      const lines=[...box.querySelectorAll('polyline')]
+      const len=lines.reduce((total,l)=>total+l.getTotalLength(),0)
+      if(!len)return
+      let delay=0
+      for(const l of lines){
+        const distance=l.getTotalLength(),duration=2400*distance/len
+        l.getAnimations().forEach(a=>a.cancel())
+        motion.play(l,[{strokeDasharray:distance+' '+distance,strokeDashoffset:distance},
+          {strokeDasharray:distance+' '+distance,strokeDashoffset:0}],duration,delay,'linear')
+        delay+=duration
+      }
+    }
   }
   function view(day){
     const visits=day.visits||[]
     const recent=lifeStore.days.filter(d=>d.visits?.length).slice(0,30)
     return `<div class="split lifeSplit"><section class="card">
-      <div class="heading"><h2>My map</h2><span class="tag">${visits.length} stops</span></div>
+      <div class="heading"><h2>My map</h2><span class="tag">${visits.length} ${visits.length===1?'stop':'stops'}</span></div>
       <div id="routeMap" role="group" aria-label="Route map. Drag to pan or choose a stop below."></div>
-      <small id="mapNote">Private route view. Street maps request visible tiles from OpenStreetMap.</small>
+
       <div class="heading"><button class="textButton" id="tiles" ${!visits.some(v=>v.points.length)?'disabled':''}>${streets?'Hide streets':'Show streets'}</button>
-      <button class="textButton" id="fitMap">Fit day</button></div>
+      <button class="textButton" id="replayRoute" hidden>Replay</button><button class="textButton" id="fitMap">Fit day</button></div>
       <div class="buttons"><button class="primary" id="addVisit">${icon(13)} Add place</button>
       ${day.date===today()?`<button id="trackTrip" class="secondary">${icon(2)} Track walk</button>`:''}</div>
+      <small id="mapNote">Showing streets requests visible tiles from OpenStreetMap.</small>
       <p id="trackNote" class="caption" role="status">Keep Dinflow visible to record a walk. Switching pages or locking stops GPS.</p>
       </section><aside><section class="card"><h2>Timeline</h2>
       ${visits.map((v,i)=>`<div class="visit"><button id="visit${i}" data-locate="${i}"><span>${i+1}</span>
@@ -161,6 +181,7 @@ const lifeMap=(()=>{
     const visit={name:'Walk',from:now(),to:now(),points:[]}
     const job={busy:false}
     tracking=job
+    selected=-1
     let index=-1
     el('trackTrip').textContent='Stop walk'
     el('addVisit').disabled=true
@@ -185,7 +206,7 @@ const lifeMap=(()=>{
         if(visit.points.length>=1500){stop();draw();notify('Route saved. Start another walk to continue.')}
       }catch(e){stop(e.message)}
       finally{job.busy=false}
-    },e=>{if(job===tracking)stop(problem(e))},options)
+    },e=>{if(job===tracking){stop();draw();el('trackNote').textContent=problem(e)}},options)
   }
   function mount(key){
     stop()
@@ -195,6 +216,7 @@ const lifeMap=(()=>{
     plot(visits)
     el('fitMap').onclick=()=>{selected=-1;refresh()}
     el('tiles').onclick=e=>{
+      if(!streets&&!confirm('Load street tiles from OpenStreetMap? The tile service will see your IP address and approximate map area.'))return
       streets=!streets
       e.currentTarget.textContent=streets?'Hide streets':'Show streets'
       refresh()

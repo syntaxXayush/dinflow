@@ -187,6 +187,7 @@ function paint(h,count,idx){
   scene(i,count,complete)
   document.title=(i?labels[i]:'Today')+' · Dinflow'
   document.body.dataset.page=tab
+  document.body.classList.toggle('lifeMode',i>=7)
   if(!activePage){
     const navButton=(name,j)=>`<button data-page="${name}" aria-label="${name}" class="link link${j}" title="${name}">${icon(j)}<span>${name}</span></button>`
     el('tabs').innerHTML=`<div class="dock">${pages.slice(0,5).map(navButton).join('')}</div>${navButton('Money',5)}${navButton('Profile',6)}`

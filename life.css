@@ -9,6 +9,12 @@ body[data-page=Wrapped]{--accent:#b09afb}
 .lifeLink:nth-child(4){--color:#6542b9;--pastel:#eae3ff}
 .lifeLink svg{box-sizing:content-box;padding:7px;border-radius:12px;color:var(--color);background:var(--pastel)}
 .lifeLink[aria-current],.lifeLink:hover{color:var(--color);background:var(--pastel)}
+.lifeMode #date{display:none}
+.lifeMode #hero{min-height:136px}
+.lifeMode #hero #orbit{width:143px}
+.lifeMode #hero>div:first-child{padding:14px 0}
+.still #replayRoute{display:none}
+#mapNote{margin-top:12px}
 .lifeDate,.storySteps,.pipNote,.visit,.visit button:first-child{display:flex;align-items:center;gap:12px}
 .lifeDate{justify-content:center;margin:0 0 var(--gap)}
 .lifeDate button:first-child svg,.reel .tool svg{transform:rotate(180deg)}
@@ -87,6 +93,21 @@ body[data-page=Wrapped]{--accent:#b09afb}
 .pipNote img{width:72px}
 .pipNote p{margin:4px 0;font-size:14px}
 @media(max-width:600px){
+  .lifeMode #hero{min-height:114px}
+  .lifeMode #hero #orbit{width:126px;right:1%}
+  .lifeMode #view{margin-top:12px}
+  .lifeMode .lifeNav,.lifeMode .lifeDate{margin-bottom:10px}
+  .lifeMode .lifeLink{min-height:52px}
+  .lifeMode #title{margin:3px 0 7px}
+  .lifeMode #hero>div:first-child{width:60%}
+  .lifeMode #story{min-height:282px;margin-bottom:14px}
+  .lifeMode #routeMap{height:211px;margin:10px 0 4px}
+  .lifeMode #routeMap+.heading{margin:0}
+  .lifeMode #routeMap~.buttons{margin-top:6px}
+  .lifeMode #momentForm .buttons{margin-top:6px}
+  .lifeMode .journalPage textarea{height:116px}
+  .lifeMode .journalPage{margin:10px 0}
+  .lifeMode .moods{margin:8px 0 0}
   .lifeNav{padding:4px;border-radius:19px;gap:1px}
   .lifeLink{min-height:60px;gap:3px;flex-direction:column;font-size:12px;letter-spacing:-.02em}
   .lifeLink svg{padding:5px;width:18px;height:18px;border-radius:9px}

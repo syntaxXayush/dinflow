@@ -11,7 +11,7 @@
   <a href="#inside-the-app"><b>Inside the app</b></a>
 </p>
 
-## Dinflow 3.1
+## Dinflow 4.0
 
 **Dinflow is an offline-first daily planner for workouts, movement, meals and coding.** Check off a habit, review your week or plan your monthly budget. The GitHub Pages version works without an account or API key. An [optional server](HOSTING.md) adds GitHub sign-in, manual backup sync and AI suggestions.
 
@@ -36,6 +36,44 @@ Choose **Set up my day** to tell Pip your name, fitness goal, step target, diet 
 - **Training** keeps a record of the exercises in each session. Finish both movements in a quick workout and history shows **2/2**. For older logs with no saved plan, history shows how many you completed. Shorter sessions favour exercises you’ve done less recently in the same rotation.
 - **Kitchen** lets you swap today’s dish without opening the weekly menu. The new choice repeats on that weekday for your selected diet.
 - **Code practice and Money** keep unsaved notes, minutes, problem titles and costs in the current tab. Switch screens or reload to resume. Save or choose **Discard** to clear a draft. Practice and solve drafts expire when the local day changes. If session storage is unavailable, drafts only last until reload. Backups exclude drafts.
+
+## Life on your phone
+
+Open **Today** and choose a tool below Pip. Tap the date to jump to any saved day, or choose the arrows to go back and forward. No paid membership, map token or installation package is required.
+
+| Tool | What you can do |
+| --- | --- |
+| **Moments** | Save one thought a day with a mood and optional photo. Revisit an entry on the Memory Wall, edit it or share its saved text and date. Photos are resized to a maximum of 720 px and stored as JPEGs. Save before closing or refreshing. |
+| **Journey** | Add places with arrival and departure times, optionally pin your current location, or record a walk. Review the last 30 days with visits and choose any older day by date. Split overnight visits at midnight. |
+| **Health** | Import one day from a Shortcut, a small JSON file or pasted digits. Preview before saving. Copy steps to Move only if you want to replace the planner’s step count. |
+| **Wrapped** | Flip through five monthly cards with check-ins, steps, runs, practice, places and memories. Step totals use the imported value for each day when present, otherwise Move. |
+
+### Using Journey
+
+**Track walk** requests location on demand. Keep the screen on and Dinflow visible. Leaving Journey or hiding the app ends recording. Each accepted GPS point is saved locally, up to 1,500 per walk. Low-accuracy fixes and small changes are filtered, so distance and end time are estimates. Tracking needs a secure origin such as HTTPS. You can also add a named place without GPS.
+
+The private map plots your recorded paths without contacting a map service. Drag to pan, zoom with +/−, tap a timeline entry to centre a pin, or choose **Fit day**. **Show streets** requests visible tiles from [OpenStreetMap](https://www.openstreetmap.org/copyright) and reveals the approximate map area and IP address to the tile provider. This layer needs internet and is excluded from the offline app cache. Follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) when hosting your own copy.
+
+### Importing Apple Health steps with an iPhone Shortcut
+
+1. Sync the watch in NoiseFit. Check that NoiseFit appears in **Health → Steps → Data Sources & Access**.
+2. In Shortcuts, create **Sync Dinflow**. Add **Find Health Samples** for **Steps** with **Start Date is today** and **Source is NoiseFit**. Leave the limit off. Grant read access only as needed.
+3. Use **Get Details of Health Samples** for **Value**, then **Calculate Statistics → Sum**. Use **Copy to Clipboard** and paste the digits in **Dinflow → Health**. Check the selected day and preview the total before saving.
+4. Compare against NoiseFit. A source-specific sum can differ from Apple’s combined daily total. If the data is missing or differs unexpectedly, type the daily total you trust. Avoid adding the phone and watch counts together.
+
+For optional fields, paste JSON or open a UTF-8 text or JSON file up to 8 KiB. The local date defaults to the selected day. Any subset of the five numeric fields is accepted. Sleep is in hours, heart rate is in beats per minute and energy is in active kilocalories.
+
+```json
+{"date":"2026-12-29","steps":6500,"kcal":310,"bpm":72,"sleep":7.5,"workouts":1}
+```
+
+Repeat imports replace matching fields and keep omitted ones. This is a user-initiated transfer. Dinflow has no direct access to Apple Health or NoiseFit and never reads the clipboard in the background.
+
+### Back up both parts
+
+- **Profile → Export backup** saves planner data, including steps you explicitly copied to Move.
+- **Life backups & privacy → Export Life**, below any Life tool, saves the separate IndexedDB records. This includes your journal, photos, health imports and GPS points. They are excluded from the optional hosted planner sync and AI suggestions.
+- Keep both files private. They are plain text. Browser data may be cleared or evicted. Export before switching devices or browsers and restore the matching files separately. Deleting a Life import leaves any copy in Move intact.
 
 ## My guide
 
@@ -131,6 +169,8 @@ After a release, open Dinflow online. Save unfinished forms and tap **Update now
 
 | File | What it does |
 | --- | --- |
+| [life.js](life.js) and [life-store.js](life-store.js) | Validate local records, calculate monthly totals and store dated records separately in IndexedDB. |
+| [life-view.js](life-view.js), [memories.js](memories.js) and [life-map.js](life-map.js) | Render the four Life screens, handle image resizing and draw routes. |
 | [app.js](app.js) | Renders the planner, records check-ins and handles tips and celebrations. |
 | [screens.js](screens.js) | Builds habit cards, weekly review, the four habit tools, Money and Profile. |
 | [highlights.js](highlights.js) and [highlights.css](highlights.css) | Show the next exercise, dish of the day, step target, coding totals and budget shortcuts. |
@@ -176,6 +216,6 @@ The locally bundled [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaS
 <details>
 <summary><b>What is manual in this version?</b></summary>
 
-Step counting is an estimate while the device is active. There is no Apple Health or direct LeetCode account sync. Gym and Dev check-ins are manual. The kitchen helper matches ingredients to local recipes. Protein estimates are illustrative. The budget is a planning aid. Dish photos are AI-generated illustrations. Exercise diagrams are simplified movement references. The timer runs in the current browser session and checks the deadline when the tab resumes. It does not send background alarms.
+Step counting is an estimate while the device is active. Health imports are manual and there is no direct LeetCode account sync. Gym and Dev check-ins are manual. The kitchen helper matches ingredients to local recipes. Protein estimates are illustrative. The budget is a planning aid. Dish photos are AI-generated illustrations. Exercise diagrams are simplified movement references. The timer runs in the current browser session and checks the deadline when the tab resumes. It does not send background alarms.
 
 </details>

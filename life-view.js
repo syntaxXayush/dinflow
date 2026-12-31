@@ -13,10 +13,11 @@ const lifeView=(()=>{
     return `<div class="lifeNav" role="group" aria-label="Life tools">${names.map((name,i)=>
       `<button class="lifeLink" data-page="${name}" ${tab===name?'aria-current="page"':''}>${symbol(i)}${name}</button>`).join('')}</div>`
   }
-  let chosen,loading,failed,slide=0,pending,limit=9
+  let chosen,loading,failed,slide=0,pending
   const date=()=>chosen||today()
   const label=key=>fullDate.format(new Date(key+'T12:00:00'))
   function pick(d){
+    if(!life.validDate(d)||d>today())return
     chosen=d===today()?undefined:d
     pending=null
     slide=0
@@ -43,6 +44,8 @@ const lifeView=(()=>{
       <button class="textButton removeLife" id="eraseLife">Clear Life data</button></div></details>`
   }
   function render(){
+    // An import opened from Today or Move should always start on the current day.
+    if(!names.includes(activePage)){chosen=undefined;slide=0}
     if(failed)return nav()+'<p role="alert">Could not open storage. Reopen Dinflow in a regular browser window. Your records have not been overwritten.</p>'
     if(!lifeStore.days){
       loading??=lifeStore.load().catch(()=>{failed=true}).finally(()=>{if(names.includes(tab))draw()})
@@ -177,7 +180,7 @@ const lifeView=(()=>{
       <div id="story" aria-live="polite"><span>DINFLOW / ${name.toUpperCase()}</span>
       ${poseArt(suit)}<h2>${title}</h2><strong>${fmt(total)}</strong><b>${unit}</b><p>${detail}</p></div>
       <div class="heading"><button class="tool" data-slide="${slide-1}" aria-label="Previous story" ${!slide?'disabled':''}>${icon(7)}</button>
-      <span>${slide+1} / 5</span><button class="primary" data-slide="${(slide+1)%5}">${slide===4?'Replay':'Next'} ${icon(7)}</button></div></section>
+      <span>${slide+1} / ${parts.length}</span><button class="primary" data-slide="${(slide+1)%5}">${slide===4?'Replay':'Next'} ${icon(7)}</button></div></section>
       <aside><section class="card"><h2>${name} in numbers</h2>
       <div class="healthStats">${[['Gym days',s.Gym],['Move days',s.Move],['Food days',s.Food],['Dev days',s.Dev],['Steps',s.steps],['Memories',s.memories]].map(([k,n])=>`<div><small>${k}</small><b>${fmt(n)}</b></div>`).join('')}</div>
       <small>Each day uses imported steps if available, otherwise Move. Route distance excludes manual pins.</small></section>

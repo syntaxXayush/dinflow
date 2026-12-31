@@ -42,6 +42,15 @@ async function exercise(browser,width,reducedMotion){
       await image.decode()
     }
   })
+  async function captureLife(name,fullPage=false){
+    if((width!==390&&name!=='Desktop')||engine!=='chromium')return
+    await page.evaluate(()=>window.scrollTo(0,0))
+    await page.waitForTimeout(820)
+    const data=await page.screenshot({type:'jpeg',quality:90,animations:'disabled',fullPage})
+    for(const block of data.toString('base64').match(/.{1,6000}/g))console.log('preview-'+name,block)
+  }
+  if(width===1280)await captureLife('Desktop',true)
+  else await captureLife('Today')
   const pause = page.locator('#motion')
   if(reducedMotion==='reduce'){
     assert.ok(await pause.isHidden())
@@ -231,13 +240,6 @@ async function exercise(browser,width,reducedMotion){
   await page.locator('[data-profile="name"]').blur()
   await open('Today')
   assert.match(await page.locator('#title').textContent(),/Test!/)
-  async function captureLife(name){
-    if(width!==390||engine!=='chromium')return
-    await page.waitForTimeout(800)
-    const data=await page.screenshot({type:'jpeg',quality:88,animations:'disabled'})
-    for(const block of data.toString('base64').match(/.{1,6000}/g))console.log('preview-'+name,block)
-  }
-  await captureLife('Today')
   async function lifePage(name){
     await page.locator('.lifeNav [data-page="'+name+'"]').click()
     await page.locator('#lifeDate').waitFor()
@@ -245,6 +247,8 @@ async function exercise(browser,width,reducedMotion){
   }
   await lifePage('Moments')
   await captureLife('Moments')
+  await page.locator('#photoFile').setInputFiles('icon-192.png')
+  await page.locator('#memoryPreview').waitFor()
   await page.locator('[name="thought"]').fill('An evening walk by the lake.')
   await page.locator('[name="mood"][value="Happy"]').check()
   await page.locator('#keepMoment').click()
@@ -268,9 +272,13 @@ async function exercise(browser,width,reducedMotion){
       const fake={watchPosition:fn=>{
         window.nextFix=fn
         return 9
-      },clearWatch:id=>{window.cleared=id}}
+      },getCurrentPosition:(_,deny)=>deny({code:1}),clearWatch:id=>{window.cleared=id}}
       Object.defineProperty(navigator,'geolocation',{configurable:true,value:fake})
     })
+    await page.locator('#addVisit').click()
+    await page.locator('#pinHere').click()
+    assert.match(await page.locator('#pinNote').textContent(),/permission denied/)
+    await page.locator('#closeSheet').click()
     await page.locator('#trackTrip').click()
     for(const [i,lat] of [12.975,12.976,12.978].entries()){
       await page.evaluate(latitude=>window.nextFix({coords:{latitude,longitude:77.59+latitude/2,accuracy:10}}),lat)
@@ -296,7 +304,8 @@ async function exercise(browser,width,reducedMotion){
   await page.locator('#story').waitFor()
   await captureLife('Wrapped')
   await page.locator('.reel .primary').click()
-  assert.match(await page.locator('#story').textContent(),/13,450/)
+  const dayOfMonth=Number((await page.locator('#lifeDate').inputValue()).slice(-2))
+  assert.match(await page.locator('#story').textContent(),dayOfMonth===1?/6,200/:/13,450/)
   await page.locator('[aria-label="Worth keeping"]').click()
   assert.equal(await page.locator('#story strong').textContent(),'1')
   const main=await page.evaluate(()=>localStorage.getItem('dinflow-v1'))
@@ -324,6 +333,22 @@ async function exercise(browser,width,reducedMotion){
   await lifePage('Moments')
   await page.locator('.memory').waitFor()
   assert.equal(await page.locator('.memory').count(),1)
+  assert.ok(await page.locator('.memory img').evaluate(img=>img.src.startsWith('data:image/jpeg;base64,')))
+  await page.locator('.privateTools summary').click()
+  const backup=await page.evaluate(()=>lifeStore.backup())
+  assert.match(backup,/Lakeside park/)
+  page.once('dialog',d=>d.accept())
+  await page.locator('#eraseLife').click()
+  await page.locator('.emptyWall').waitFor()
+  await page.locator('.privateTools summary').click()
+  page.once('dialog',d=>d.accept())
+  await page.locator('#lifeFile').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(backup)})
+  await page.locator('.memory').waitFor()
+  await lifePage('Health')
+  page.once('dialog',d=>d.accept())
+  await page.locator('#applySteps').click()
+  await open('Move')
+  assert.equal(await page.locator('#steps').inputValue(),'6200')
   await open('Gym')
   assert.ok(await page.locator('[data-exercise]').first().isChecked())
   await open('Food')
