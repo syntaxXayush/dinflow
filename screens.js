@@ -32,7 +32,7 @@ function overview(idx){
       ${checkRow(habit)}
     </article>`
   }).join('')
-  return `<div class="overview">
+  return `${lifeView.nav()}<div class="overview">
     <section>
       <div class="heading"><h2>Today’s plan</h2>
         <button class="quick" data-day="${today()}">${icon(13)} Quick log</button>
@@ -125,6 +125,7 @@ function moveScreen(){
     <div class="walkLine"><button class="primary" id="walk">${icon(2)} Count a walk</button>
       <small id="distanceLeft">${stepGap(steps)}</small></div>
     ${checkRow('Move')}
+    <button class="row setting" data-page="Health">Import from Apple Health ${icon(7)}</button>
   </section>
   <aside><section class="card" id="trend">${trend()}</section>
     ${historyPanel('Move')}
@@ -243,7 +244,8 @@ function profileScreen(){
         <button class="row setting" id="dailyReminder">Daily reminder ${icon(7)}</button>
         <div id="account"></div></section>
       <section class="card"><h2>Backups</h2>
-        <p>Records save locally by default. Export a backup before switching devices or clearing site data.</p>
+        <p>These backups cover your planner. Export Life separately for your memories, routes and imported health data.</p>
+        <button class="textButton" data-page="Moments">Open Moments for Life backups ${icon(7)}</button>
         <div class="buttons"><button class="primary" id="export">Export backup</button>
           <button class="secondary" id="import">Import backup</button></div>
         <input type="file" id="backupFile" accept=".json,application/json" hidden>
@@ -252,4 +254,5 @@ function profileScreen(){
     </aside></div>`
 }
 
-const screens={Today:overview,Gym:gymScreen,Move:moveScreen,Food:foodScreen,Dev:devScreen,Money:moneyScreen,Profile:profileScreen}
+const screens={Today:overview,Gym:gymScreen,Move:moveScreen,Food:foodScreen,Dev:devScreen,Money:moneyScreen,Profile:profileScreen,
+  Moments:lifeView.render,Journey:lifeView.render,Health:lifeView.render,Wrapped:lifeView.render}

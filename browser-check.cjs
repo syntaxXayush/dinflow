@@ -231,6 +231,77 @@ async function exercise(browser,width,reducedMotion){
   await page.locator('[data-profile="name"]').blur()
   await open('Today')
   assert.match(await page.locator('#title').textContent(),/Test!/)
+  async function captureLife(name){
+    if(width!==390||engine!=='chromium')return
+    await page.waitForTimeout(800)
+    const data=await page.screenshot({type:'jpeg',quality:88,animations:'disabled'})
+    for(const block of data.toString('base64').match(/.{1,6000}/g))console.log('preview-'+name,block)
+  }
+  await captureLife('Today')
+  async function lifePage(name){
+    await page.locator('.lifeNav [data-page="'+name+'"]').click()
+    await page.locator('#lifeDate').waitFor()
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflow at '+width)
+  }
+  await lifePage('Moments')
+  await captureLife('Moments')
+  await page.locator('[name="thought"]').fill('An evening walk by the lake.')
+  await page.locator('[name="mood"][value="Happy"]').check()
+  await page.locator('#keepMoment').click()
+  await page.locator('.memory').waitFor()
+  assert.match(await page.locator('.memory').textContent(),/Happy/)
+  await page.locator('[aria-label="Previous day"]').click()
+  assert.equal(await page.locator('[name="thought"]').inputValue(),'')
+  await page.locator('.memory').click()
+  assert.equal(await page.locator('[name="thought"]').inputValue(),'An evening walk by the lake.')
+  await lifePage('Journey')
+  await captureLife('Journey')
+  await page.locator('#addVisit').click()
+  await page.locator('[name="place"]').fill('Lakeside park')
+  await page.locator('[name="arrival"]').fill('08:00')
+  await page.locator('[name="left"]').fill('08:45')
+  await page.locator('#confirmVisit').click()
+  await page.locator('.visit').waitFor()
+  assert.match(await page.locator('.visit').first().textContent(),/08:00/)
+  if(engine==='chromium'){
+    await page.evaluate(()=>{
+      const fake={watchPosition:fn=>{
+        window.nextFix=fn
+        return 9
+      },clearWatch:id=>{window.cleared=id}}
+      Object.defineProperty(navigator,'geolocation',{configurable:true,value:fake})
+    })
+    await page.locator('#trackTrip').click()
+    for(const [i,lat] of [12.975,12.976,12.978].entries()){
+      await page.evaluate(latitude=>window.nextFix({coords:{latitude,longitude:77.59+latitude/2,accuracy:10}}),lat)
+      await page.waitForFunction(n=>document.querySelector('#trackNote').textContent.includes(n+' GPS'),i+1)
+    }
+    await page.locator('#trackTrip').click()
+    assert.equal(await page.evaluate(()=>window.cleared),9)
+    assert.equal(await page.locator('.mapPin').count(),1)
+    assert.equal(await page.locator('#routeMap img').count(),0)
+    await page.locator('[data-zoom="1"]').click()
+  }
+  await captureLife('Map')
+  await lifePage('Health')
+  await captureLife('Health')
+  await page.locator('#healthText').fill('{"steps":-1}')
+  await page.locator('#healthForm .primary').click()
+  await page.locator('#lifeError').waitFor()
+  await page.locator('#healthText').fill('{"steps":6200,"sleep":7.5,"bpm":68,"workouts":1}')
+  await page.locator('#healthForm .primary').click()
+  await page.locator('#saveHealth').click()
+  await page.locator('#applySteps').waitFor()
+  await lifePage('Wrapped')
+  await page.locator('#story').waitFor()
+  await captureLife('Wrapped')
+  await page.locator('.reel .primary').click()
+  assert.match(await page.locator('#story').textContent(),/13,450/)
+  await page.locator('[aria-label="Worth keeping"]').click()
+  assert.equal(await page.locator('#story strong').textContent(),'1')
+  const main=await page.evaluate(()=>localStorage.getItem('dinflow-v1'))
+  assert.doesNotMatch(main,/evening walk|Lakeside|6200|latitude|sleep/)
+  await open('Today')
   if(engine==='webkit'){
     // The WebKit driver can reject navigation before dispatching a fetch
     // event in emulated offline mode. Remove the origin server instead.
@@ -250,6 +321,9 @@ async function exercise(browser,width,reducedMotion){
       await image.decode()
     }
   })
+  await lifePage('Moments')
+  await page.locator('.memory').waitFor()
+  assert.equal(await page.locator('.memory').count(),1)
   await open('Gym')
   assert.ok(await page.locator('[data-exercise]').first().isChecked())
   await open('Food')

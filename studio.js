@@ -12,7 +12,7 @@ function scene(i,count,complete){
   const suit=i>0 && i<5 ? i : i===0 && !complete ? outfitIndex(g) : 0
   const current=suit?'pose'+suit:complete&&!i?'Done':tab
   if(pose!==current){
-    el('pip').innerHTML=suit?poseArt(suit):robot(current)
+    el('pip').innerHTML=suit?poseArt(suit):robot(i>=7?['Today','Move','Gym','Done'][i-7]:current)
     pose=current
   }
   el('hero').classList.toggle('night',g.night && !!state.profile.night)
